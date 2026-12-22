@@ -21,7 +21,7 @@
     for(int i=0;i<nb;i++){ vec2 q=(f-bone[i].xy)/bone[i].zw; float w=exp(-dot(q,q)); vec2 r=(f-bone[i].xy)*vec2(1.778,1.); vec2 k=vec2(-r.y,r.x)*mov[i].z+r*mov[i].w; m+=w*(mov[i].xy+k*vec2(.5625,1.)); }
     for(int i=0;i<3;i++) if(wind[i].w>0.){ vec2 q=(f-wind[i].xy)/wind[i].z*vec2(1.778,1.); float w=exp(-dot(q,q)); float g=texture(nz,f*.7+vec2(-t*.045,t*.012)).r-.5, g2=texture(nz,f*1.9+vec2(-t*.11,t*.03)).r-.5; m+=wind[i].w*w*vec2(g*1.2+g2*.6,(g2-g)*.5); }
     vec2 s=clamp(f-m,.001,.999);
-    for(int i=0;i<2;i++) if(lid[i].z>0.){ vec2 e=s-lid[i].xy; float qx=e.x/lid[i].z, h=lid[i].w, bow=1.-qx*qx; if(bow>0.&&e.y<h*sqrt(bow)){ float w=clamp((e.y+2.5*h)/(1.95*h),0.,1.); s.y-=lidk.x*1.5*h*sqrt(bow)*w; } }   // the painted upper lid is drawn down over the eye
+    for(int i=0;i<2;i++) if(lid[i].z>0.){ vec2 e=s-lid[i].xy; float qx=e.x/lid[i].z, h=lid[i].w, bow=1.-qx*qx; if(bow>0.&&e.y<h*sqrt(bow)){ float w=clamp((e.y+1.6*h)/(2.2*h),0.,1.); s.y-=lidk.x*1.5*h*sqrt(bow)*w; } }   // the painted upper lid is drawn down over the eye
     float inside=0.; if(mth.z>0.&&lidk.y>.01){ vec2 e=s-mth.xy; float qx=e.x/mth.z, bow=1.-qx*qx; if(bow>0.&&e.y>0.){ float op=lidk.y*mth.w*bow; float aa=fwidth(e.y)*1.2; inside=1.-smoothstep(op-aa,op+aa,e.y); s.y-=op*(1.-clamp((e.y-op)/(mth.w*6.),0.,1.)); } }   // lower lip and chin
     vec3 c=texture(bg,s).rgb; c=mix(c,vec3(.13,.075,.07),inside*.92);
     float n1=texture(nz,f*vec2(.6,.9)+vec2(t*.006,-t*.004)).r, n2=texture(nz,f*vec2(1.3,1.9)+vec2(-t*.011,-t*.003)).g;

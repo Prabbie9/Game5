@@ -16,7 +16,13 @@ def beard(im,x,y,w,h):
     for i in range(46): u=r.uniform(-1,1); d.line((( x+u*w)*W,(y-h*.4)*H,(x+u*w*.55)*W,(y+h*(1-u*u*.6))*H),fill=tuple([int(r.uniform(95,205))]*3),width=2)
     for s in(-1,1): d.line((x*W,(y-h*1.25)*H,(x+s*w*.95)*W,(y-h*.95)*H),fill=(110,108,106),width=5)
     return big.resize(im.size,1)
-T={'d_torch':lambda i:night(i),
+def recolour(im,z,col,smin=.35,keep=.0):                        # saturated paint inside the zone takes another colour, light and dark stay
+    a=np.asarray(im,float); s=np.clip((sat(a)-smin)/.15,0,1); m=(zone(im,z,6)*nd.gaussian_filter(s,.7))[...,None]; l=a.max(2)[...,None]/235; return Image.fromarray(np.clip(a*(1-m)+np.array(col)*l*m,0,255).astype(np.uint8))
+def erase(im,x,y,rx,ry):                                        # stray stamps: fill from the ring around them
+    a=np.asarray(im,float); m=zone(im,[(x,y,rx,ry)],2); hard=m>.05; w=(~hard).astype(float); f=np.stack([nd.gaussian_filter(a[...,c]*w,9)/np.maximum(nd.gaussian_filter(w,9),1e-3) for c in range(3)],2); g=np.random.default_rng(1).normal(0,3,a.shape[:2])[...,None]; M=np.clip(m*2.5,0,1)[...,None]; return Image.fromarray(np.clip(a*(1-M)+(f+g)*M,0,255).astype(np.uint8))
+CORD=(200,52,40); STRAW=(196,176,140)
+T={'v_hana':lambda i:recolour(i,[(.52,.38,.16,.26)],STRAW),'v_wide':lambda i:erase(recolour(i,[(.572,.66,.05,.14),(.575,.93,.06,.09)],STRAW,.16),.8213,.846,.009,.018),'v_ren':lambda i:recolour(i,[(.505,.74,.10,.07),(.555,.86,.03,.14)],CORD),
+   'd_torch':lambda i:night(i),
    'h_wide':lambda i:beard(grey_hair(i,[(.5,.384,.0065,.012),(.4918,.402,.0022,.020),(.5095,.402,.0022,.020),(.5,.3925,.0085,.006)]),.5,.427,.0036,.009)}
 def touch(n,im): return T[n](im) if n in T else im
 if __name__=='__main__':
