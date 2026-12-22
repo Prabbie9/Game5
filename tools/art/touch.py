@@ -25,7 +25,7 @@ def no_green(im):                                               # grass is ink h
 def mirror(im,ax,x,y,rx,ry,dy=0):                               # borrow a shoulder from the other side of the axis
     W,H=im.size; f=im.transpose(Image.FLIP_LEFT_RIGHT); s=Image.new('RGB',im.size); s.paste(f,(int(round((2*ax-1)*W)),int(dy*H))); m=Image.fromarray((zone(im,[(x,y,rx,ry)],4)*255).astype(np.uint8)); o=im.copy(); o.paste(s,(0,0),m); return o
 CORD=(200,52,40); STRAW=(196,176,140)
-T={'o_burn':lambda i:night(i,.60,0),'o_ren':lambda i:mirror(i,.5098,.592,.305,.050,.085),'o_fall':lambda i:night(i,.46,0),'s_gate':lambda i:erase(i,.6625,.347,.0036,.0145,3),'s_wide':no_green,'s_ren':no_green,'v_hana':lambda i:recolour(i,[(.52,.38,.16,.26)],STRAW),'v_wide':lambda i:erase(recolour(i,[(.572,.66,.05,.14),(.575,.93,.06,.09)],STRAW,.16),.8213,.846,.009,.018),'v_ren':lambda i:recolour(i,[(.505,.74,.10,.07),(.555,.86,.03,.14)],CORD),
+T={'g_men':lambda i:erase(i,.8215,.846,.0065,.018,4),'o_burn':lambda i:night(i,.60,0),'o_ren':lambda i:mirror(i,.5098,.592,.305,.050,.085),'o_fall':lambda i:night(i,.46,0),'s_gate':lambda i:erase(i,.6625,.347,.0036,.0145,3),'s_wide':no_green,'s_ren':no_green,'v_hana':lambda i:recolour(i,[(.52,.38,.16,.26)],STRAW),'v_wide':lambda i:erase(recolour(i,[(.572,.66,.05,.14),(.575,.93,.06,.09)],STRAW,.16),.8213,.846,.009,.018),'v_ren':lambda i:recolour(i,[(.505,.74,.10,.07),(.555,.86,.03,.14)],CORD),
    'd_torch':lambda i:night(i),
    'h_wide':lambda i:beard(grey_hair(i,[(.5,.384,.0065,.012),(.4918,.402,.0022,.020),(.5095,.402,.0022,.020),(.5,.3925,.0085,.006)]),.5,.427,.0036,.009)}
 def touch(n,im): return T[n](im) if n in T else im
