@@ -87,11 +87,11 @@
       arm(near, add(G, mul(B, .035)), 1); arm(far, sub(G, mul(B, .15)), -1);
       // legs
       const leg = (S, F, lift, yw, out) => {
-        const t = BI['th' + S], s = t + 1, f = t + 2, hp = add(pos[0], qr(rot[0], sub(J[t], J[0]))), L1 = len(sub(J[s], J[t])), L2 = len(sub(J[f], J[s])), fy = qa(Y, yw * R * sd), up_ = Math.min(lift * .55, .10), pit = Math.asin(up_ / .125), fq = qm(qa(Z, -pit * sd), fy);
+        const t = BI['th' + S], s = t + 1, f = t + 2, hp = add(pos[0], qr(rot[0], sub(J[t], J[0]))), L1 = len(sub(J[s], J[t])), L2 = len(sub(J[f], J[s])), fy = qa(Y, yw * R * sd), up_ = Math.min(lift * .24, .042), pit = Math.asin(up_ / .125), fq = qm(qa(Z, -pit * sd), fy);
         const an = [F.x + (1 - Math.cos(pit)) * .12 * sd, J[f][1] + F.y + up_ * k, F.z]; let to = sub(an, hp), D = clamp(len(to), .2, (L1 + L2) * .998), dir = nrm(to); const g = Math.acos(clamp((L1 * L1 + D * D - L2 * L2) / (2 * L1 * D), -1, 1)); let pole = [sd, .12, out]; pole = nrm(sub(pole, mul(dir, dot(pole, dir)))); const kn = add(hp, add(mul(dir, L1 * Math.cos(g)), mul(pole, L1 * Math.sin(g)))), ak = add(hp, mul(dir, D));
         const base = qm(yaw(mix(c.py, yw, .5)), [0, 0, 0, 1]); rot[t] = qm(swing(qr(base, sub(J[s], J[t])), sub(kn, hp)), base); pos[t] = hp; rot[s] = qm(swing(qr(rot[t], sub(J[f], J[s])), sub(ak, kn)), rot[t]); pos[s] = kn; rot[f] = fq; pos[f] = ak;
       };
-      leg(near, this.feet.b, c.bl, 34, .55); leg(far, this.feet.f, c.fl, 74, -.1);
+      leg(near, this.feet.b, c.bl, 56, .55); leg(far, this.feet.f, c.fl, 74, -.1);
       this.spring(this.hm, P, dt, 38, 6, .05); rot[19] = qm(swing([0, -1, 0], this.hm.d), rot[0]); pos[19] = add(pos[0], qr(rot[0], sub(J[19], J[0])));
       this.pos = pos; this.rot = rot;
       for (let i = 0; i < 20; i++) { const q = rot[i], x = q[0], y = q[1], z = q[2], w = q[3], m = [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)], j = J[i], p = pos[i]; for (let r = 0; r < 3; r++) { this.M[i * 12 + r * 4] = m[r * 3]; this.M[i * 12 + r * 4 + 1] = m[r * 3 + 1]; this.M[i * 12 + r * 4 + 2] = m[r * 3 + 2]; this.M[i * 12 + r * 4 + 3] = p[r] - (m[r * 3] * j[0] + m[r * 3 + 1] * j[1] + m[r * 3 + 2] * j[2]); } }
@@ -123,7 +123,7 @@
   const FL = `#version 300 es
   precision highp float; in vec4 C; in vec2 Q; out vec4 o; uniform sampler2D br,nz; uniform float mode;
   void main(){ if(mode<.5){ float e=texture(nz,Q*vec2(1.3,.2)).g; vec3 c=C.rgb; if(C.a<.99){ c=mix(vec3(.96,.955,.93),vec3(.60,.62,.65),smoothstep(.25,.62,Q.y+(e-.5)*.25)); c=mix(c,vec3(.07),step(.80+(e-.5)*.12,Q.y)); c=mix(c,vec3(.25),step(Q.y,.07+(e-.5)*.05)); } o=vec4(c,1.); }
-    else if(mode<1.5){ float a=texture(br,vec2(Q.x*.92,Q.y)).r*C.a; o=vec4(C.rgb*a,a); }
+    else if(mode<1.5){ float s=texture(nz,vec2(Q.x*.08,Q.y*.9)).g-.5, a=texture(br,vec2(Q.x*.92,Q.y)).r*C.a; a*=smoothstep(.0,.05,Q.x+s*.10-.012)*smoothstep(1.,.80,Q.x+s*.45+.06); o=vec4(C.rgb*a,a); }
     else { float n=texture(nz,Q*.21+C.a*3.).r, n2=texture(nz,Q*.9).b; float a=smoothstep(1.,.15,length(Q)+(n-.5)*.7)*smoothstep(1.,.75,length(Q))*C.a*(.8+.4*n2); o=vec4(C.rgb*a,a); } }`;
   const FC = `uniform sampler2D ch,nz; uniform vec2 px;
   void main(){ vec2 a=vec2(px.y/px.x,1.); float n=texture(nz,v*a*.75).g-.5, n2=texture(nz,v*a*.55+.4).g-.5; vec2 d=vec2(n,n2)*px*4.2; vec4 c=texture(ch,v+d); // brush edge: the contour wanders with the paper

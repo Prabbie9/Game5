@@ -1,3 +1,4 @@
 {"base":{"top":58,"sole":985,"hem":935,"armx":108,"hips":[384,478],"spine":[384,425],"chest":[384,340],"neck":[384,208],"head":[384,172],
 "shoulderR":[285,262],"elbowR":[205,378],"wristR":[128,474],"shoulderL":[483,262],"elbowL":[563,378],"wristL":[642,474],
-"hipR":[338,505],"kneeR":[310,715],"ankleR":[290,935],"hipL":[430,505],"kneeL":[458,715],"ankleL":[478,935],"sleeveR":[180,505],"sleeveL":[590,505]}}
+"hipR":[338,505],"kneeR":[310,715],"ankleR":[290,935],"hipL":[430,505],"kneeL":[458,715],"ankleL":[478,935],"sleeveR":[180,505],"sleeveL":[590,505]},
+"kuroda":{"footgap":86}}

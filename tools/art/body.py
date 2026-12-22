@@ -7,6 +7,7 @@ bg=np.median(np.r_[a[:6].reshape(-1,3),a[:,:6].reshape(-1,3)],0); near=np.abs(a-
 fg=~np.isin(lab,list(b)); gap=(lab>0)&fg                      # gaps between the legs are background too
 for i,s in enumerate(nd.find_objects(lab),1):
     if i not in b and (lab[s]==i).sum()>900 and s[0].start>H*.55 and abs((s[1].start+s[1].stop)/2-W/2)<W*.12: fg[lab==i]=False
+if 'footgap' in L: fg[int(L['hem'])+3:,int(W/2-L['footgap']):int(W/2+L['footgap'])]=False   # dark hollow inside the sandal
 fg=nd.binary_opening(fg,np.ones((3,3)),iterations=2); l,k=nd.label(fg); fg=l==1+np.argmax(nd.sum(fg,l,range(1,k+1))); fg=nd.gaussian_filter(fg.astype(float),1.6)>.5
 P={k:np.array(v,float) for k,v in L.items() if isinstance(v,list) and len(v)==2}
 top=L['top']; sole=L['sole']; S=1.74/(sole-top); cx=P['hips'][0]; to=lambda p:np.array([(p[0]-cx)*S,(sole-p[1])*S])
