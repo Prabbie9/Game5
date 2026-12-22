@@ -25,11 +25,17 @@
      lamps [x, y, radius, strength]   lids [eye x, eye y, half width, half height]   mouth [x, y, half width, how far it opens]   wind [x, y, radius, amount]
      man(): one breathing figure: middle of the body, middle of the head, size (1 = medium shot) */
   const man = (bx, by, hx, hy, s, f) => [{ x: bx, y: by, rx: .14 * s, ry: .24 * s, dy: -.0045 * s, sc: .009, f: f || 1.5 }, { x: hx, y: hy, rx: .065 * s, ry: .15 * s, rot: .014, dy: -.003 * s, f: f || 1.5 }];
+  // near(): a slow push towards a face, never past the edge of the painting
+  const near = (hx, hy, z, sec) => { const at = z => { const h = .5 / z, c = (v, lo) => Math.max(lo, Math.min(1 - lo, v)); return [(c(.5 + (hx - .5) * .7, h + .015) - .5), (c(hy + .20 / z, h + .015) - .5), z]; }; return [...at(z * .93), ...at(z), sec || 9]; };
   const CANDLE = [1, .50, .16, .22], FIRE = [1, .42, .12, .30];
   const tune = (n, o) => Object.assign(S[n], o);
   tune('h_wide', { lamps: [[.194, .67, .09, .9], [.811, .67, .09, .9], [.243, .62, .10, .8], [.770, .62, .10, .8], [.64, .575, .09, .6]], glow: CANDLE, bones: man(.5, .55, .5, .41, .45) });
-  tune('h_ren', { who: 'REN', lids: [[.5145, .2630, .0085, .0056], [.5415, .2575, .0062, .0064]], mouth: [.5235, .3135, .0078, .0060], lamps: [[.845, .585, .19, 1], [.154, .615, .08, .8]], glow: CANDLE, bones: man(.5, .6, .515, .24, 1) });
+  tune('h_kuroda', { cam: near(.505, .20, 1.26) }); tune('s_aki', { cam: near(.68, .24, 1.34) });
+  tune('h_ren', { cam: near(.52, .26, 1.30), who: 'REN', lids: [[.5145, .2630, .0085, .0056], [.5415, .2575, .0062, .0064]], mouth: [.5235, .3135, .0078, .0060], lamps: [[.845, .585, .19, 1], [.154, .615, .08, .8]], glow: CANDLE, bones: man(.5, .6, .515, .24, 1) });
   tune('r_wide', { bones: [...man(.225, .45, .235, .2, .7), { x: .75, y: .66, rx: .17, ry: .30, dy: .0045, rot: .006, f: .8 }], wind: [[.07, .72, .16, .008], [.94, .52, .13, .007], [.36, .86, .17, .009]] });
   tune('d_hall', { lamps: [[.075, .41, .13, 1], [.94, .405, .13, 1], [.234, .475, .07, .8], [.755, .50, .07, .8], [.857, .485, .09, .8]], glow: CANDLE });
   tune('d_torch', { lamps: [[.80, .57, .14, 1], [.72, .61, .10, .8], [.64, .63, .07, .7]], glow: FIRE });
+  const REEDS = [[.10, .70, .17, .009], [.92, .68, .17, .009]];
+  tune('r_hana', { cam: near(.51, .16, 1.42), who: 'HANA', lids: [[.5110, .1420, .0070, .0052], [.4915, .1420, .0055, .0060]], mouth: [.5015, .1872, .0085, .0062], bones: [{ x: .51, y: .8, rx: .30, ry: .45, dy: .004, rot: .005, f: .8 }, ...man(.52, .5, .515, .16, .9)], wind: [...REEDS, [.53, .42, .11, .005]] });
+  tune('r_ren', { cam: near(.51, .17, 1.42), who: 'REN', lids: [[.5095, .1495, .0080, .0054], [.5300, .1480, .0048, .0066]], mouth: [.5195, .2008, .0078, .0056], bones: man(.485, .55, .505, .17, 1), wind: [...REEDS, [.49, .07, .05, .006]] });
 })();

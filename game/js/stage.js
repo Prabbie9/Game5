@@ -12,8 +12,8 @@
   precision highp float; in vec2 v; out vec4 o; uniform float t;
   `;
   // --- one painting: depth parallax, breathing, wind, blinking, candle light ---------------------------------
-  const FS_SHOT = HEAD + `uniform sampler2D bg, dp, nz; uniform float hasD, fog, dim; uniform vec4 cam; uniform vec2 asp; uniform vec4 bone[6]; uniform vec4 mov[6]; uniform int nb; uniform vec4 wind[3]; uniform vec4 lamp[5]; uniform vec4 lcol; uniform vec4 lid[2]; uniform vec2 lidk; uniform vec4 mth; uniform vec4 veil;
-  vec2 look(vec2 u, float d){ return (u-.5)/mix(1.+(cam.z-1.)*.55,cam.z,d) + .5 + cam.xy*mix(.45,1.15,d); }
+  const FS_SHOT = HEAD + `uniform sampler2D bg, dp, nz; uniform float hasD, fog, dim; uniform vec4 cam; uniform vec2 asp; uniform vec4 bone[6]; uniform vec4 mov[6]; uniform int nb; uniform vec4 wind[3]; uniform vec4 lamp[5]; uniform vec4 lcol; uniform vec4 lid[2]; uniform vec2 lidk; uniform vec4 mth; uniform vec4 veil; uniform vec3 base;
+  vec2 look(vec2 u, float d){ float r=cam.z/base.z; return .5+base.xy + (u-.5)/(base.z*mix(1.+(r-1.)*.35,r,d)) + (cam.xy-base.xy)*mix(.40,1.10,d); }   // framing moves everything alike; only the drift has depth
   void main(){
     vec2 u=vec2(v.x,1.-v.y); u=(u-.5)*asp+vec2(cam.w,.5);
     float d=.6; if(hasD>.5){ for(int i=0;i<4;i++) d=mix(d,texture(dp,look(u,d)).r,.8); } vec2 f=look(u,d);
@@ -144,7 +144,7 @@
     const c = d.cam || [0, 0, 1.05, .01, 0, 1.12, 16], k = 1 - Math.exp(-T / c[6]), e = k * k * (3 - 2 * k) * .35 + k * .65;   // eases away and never quite stops
     const cr = crop(d, fb.w / fb.h), sx = shake ? Math.sin(now * 71) * shake : 0, sy = shake ? Math.sin(now * 83 + 1) * shake : 0;
     gl.uniform1f(u.t, now); gl.uniform1f(u.hasD, s.dp ? 1 : 0); gl.uniform1f(u.fog, d.fog == null ? .35 : d.fog); gl.uniform1f(u.dim, 1);
-    gl.uniform4f(u.cam, c[0] + (c[3] - c[0]) * e + sx, c[1] + (c[4] - c[1]) * e + sy, c[2] + (c[5] - c[2]) * e, cr.cx); gl.uniform2f(u.asp, cr.ax, cr.ay);
+    gl.uniform4f(u.cam, c[0] + (c[3] - c[0]) * e + sx, c[1] + (c[4] - c[1]) * e + sy, c[2] + (c[5] - c[2]) * e, cr.cx); gl.uniform2f(u.asp, cr.ax, cr.ay); gl.uniform3f(u.base, (c[0] + c[3]) / 2, (c[1] + c[4]) / 2, (c[2] + c[5]) / 2);
     const bn = d.bones || [], B = new Float32Array(24), M = new Float32Array(24);
     bn.forEach((b, i) => { B.set([b.x, b.y, b.rx, b.ry], i * 4); const w = (f, ph) => Math.sin(now * f + ph), h = b.h || 0; M.set([(b.dx || 0) * (.7 * w(.53, h) + .3 * w(1.17, h + 2)), (b.dy || 0) * w(b.f || 1.45, h), (b.rot || 0) * (.65 * w(.41, h + 1) + .35 * w(.93, h)), (b.sc || 0) * w(b.f || 1.45, h)], i * 4); });
     gl.uniform4fv(u.bone, B); gl.uniform4fv(u.mov, M); gl.uniform1i(u.nb, bn.length); const Wd = new Float32Array(12); (d.wind || []).forEach((w, i) => Wd.set(w, i * 4)); gl.uniform4fv(u.wind, Wd);
@@ -154,7 +154,7 @@
   }
   function plate(def, fb, c) {
     const e = tex[def.bg]; if (!e || !e.t) return; const u = P.shot.u; gl.useProgram(P.shot.p); gl.bindVertexArray(quad); bind(0, e.t, u.bg); bind(1, e.t, u.dp); bind(2, tex.noise.t, u.nz); const cr = crop({ focus: .5 }, fb.w / fb.h), sx = shake ? Math.sin(now * 71) * shake : 0, sy = shake ? Math.sin(now * 83 + 1) * shake : 0;
-    gl.uniform1f(u.t, now); gl.uniform1f(u.hasD, 0); gl.uniform1f(u.fog, def.fog == null ? .5 : def.fog); gl.uniform1f(u.dim, 1); gl.uniform4f(u.cam, c[0] + sx, c[1] + sy, c[2], cr.cx); gl.uniform2f(u.asp, cr.ax, cr.ay); gl.uniform1i(u.nb, 0); gl.uniform4fv(u.wind, new Float32Array(12)); const Lp = new Float32Array(20); (def.lamps || []).forEach((l, i) => Lp.set(l, i * 4)); gl.uniform4fv(u.lamp, Lp); gl.uniform4fv(u.lcol, def.glow || [1, .55, .2, 0]); gl.uniform4fv(u.lid, new Float32Array(8)); gl.uniform4fv(u.mth, [0, 0, 0, 0]); gl.uniform4fv(u.veil, def.veil || [0, 0, 0, 0]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1f(u.t, now); gl.uniform1f(u.hasD, 0); gl.uniform1f(u.fog, def.fog == null ? .5 : def.fog); gl.uniform1f(u.dim, 1); gl.uniform4f(u.cam, c[0] + sx, c[1] + sy, c[2], cr.cx); gl.uniform3f(u.base, 0, 0, 1); gl.uniform2f(u.asp, cr.ax, cr.ay); gl.uniform1i(u.nb, 0); gl.uniform4fv(u.wind, new Float32Array(12)); const Lp = new Float32Array(20); (def.lamps || []).forEach((l, i) => Lp.set(l, i * 4)); gl.uniform4fv(u.lamp, Lp); gl.uniform4fv(u.lcol, def.glow || [1, .55, .2, 0]); gl.uniform4fv(u.lid, new Float32Array(8)); gl.uniform4fv(u.mth, [0, 0, 0, 0]); gl.uniform4fv(u.veil, def.veil || [0, 0, 0, 0]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   const KIND = { rain: 0, ash: 1, snow: 2, leaves: 3 };
   let perf = { n: 0, slow: 0 };
