@@ -56,7 +56,7 @@
         if (feint) { const f = pick(dir); F.stance(f); await wait(.55); }
         F.stance(dir); await wait(.20);
         let got = null; keyDir = null;
-        await wait(full, k => UI.cue(k, dir, show), d => { keyDir = v => { got = v; d('key'); }; if (window.AUTO_DUEL) setTimeout(() => { if (keyDir) keyDir(window.AUTO_DUEL(dir, i)); }, 60); }); keyDir = null; alive(me);
+        await wait(full, k => UI.cue(k, dir, show), d => { keyDir = v => { got = v; d('key'); }; if (window.AUTO_DUEL) setTimeout(() => { if (keyDir) keyDir(window.AUTO_DUEL(dir, i)); }, 0); }); keyDir = null; alive(me);
         const ok = got === dir; UI.cueEnd(ok); window.LOG && LOG.push('duel:' + cfg.rival + ':' + dir + ':' + ok);
         if (ok) { await F.exchange(dir, lastOne || (cfg.waves && (i + 1) % (cfg.rounds / cfg.waves) === 0)); UI.duel(true, lives, [i + 1, cfg.rounds]); if (cfg.teach && i >= 1) UI.teach(''); if (cfg.talk && cfg.talk[i + 1]) for (const l of cfg.talk[i + 1]) await g.say(l); }
         else { lives--; UI.duel(true, lives, [i, cfg.rounds]); await F.hurt(dir, lives <= 0); i--; if (lives <= 0) lost = true; }

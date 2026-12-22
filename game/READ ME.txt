@@ -1,0 +1,52 @@
+THE PERSIMMON PROMISE
+=====================
+
+TO PLAY
+  Unzip the folder, then open index.html in Chrome, Edge, Firefox or Safari.
+  Nothing to install, no internet needed. Keep all the files together.
+  Headphones recommended.
+
+  Choices      tap or click, or press 1, 2, 3. If time runs out, Ren says nothing,
+               and the story carries on from that.
+  Duels        watch where the rival holds the blade: high, middle or low.
+               Swipe the same way (up, sideways, down) or press the arrow keys / W A D S.
+               Three hits and you lose; the duel starts again, nothing else is lost.
+  Next line    tap the picture, or press Space.
+  Settings     the button at the top right, or Esc: subtitles, sound, slower duels.
+  Saving       automatic, at every scene. Close the page and press Continue later.
+               After an ending you can go straight back to the final choice.
+
+CHANGING THE WORDS
+  Every word is in dialogue.js. Open it with a plain text editor (Notepad, TextEdit,
+  VS Code), change the text between the quote marks, save, reload the page.
+
+    { id: "H01", who: "KURODA", time: "auto", text: "Closer, Ren." },
+
+    id    leave as it is
+    who   the speaker (the names shown are set at the top of the file)
+    time  "auto" fits the length of the text. For an exact time, write seconds: time: 4.5
+    text  the line
+
+  Reading speed for all "auto" lines is charactersPerSecond, near the top.
+  Choices, button names and ending texts are at the bottom of the same file.
+  If the page stays blank after an edit, a quote mark or a comma is missing.
+
+ADDING VOICES
+  1. Record a line and save it as an audio file named after the line's id: H01.mp3
+     (.mp3, .ogg, .m4a and .wav all work).
+  2. Put it in the "voices" folder.
+  3. Reload. That's all.
+  The line now stays on screen until the recording ends, and the scene waits for it.
+  Lines without a recording keep their normal timing, so you can add voices a few at
+  a time. "voices/recording script.txt" lists every line in story order.
+
+SUBTITLES
+  Turn them on or off on the title page or in the settings. They are live text drawn
+  over the picture, never part of it. With subtitles off and no voices recorded,
+  lines still take their normal time but nothing says them.
+
+CREDITS AND LICENCES
+  Paintings  made for this game with FLUX.2 [klein] 4B (Apache 2.0)
+  Flute      arranged from University of Iowa Musical Instrument Samples (free for any use)
+  Lettering  Yuji Syuku and Shippori Mincho (SIL Open Font License 1.1)
+  Story, code, other sounds and duel animation were made for this game.

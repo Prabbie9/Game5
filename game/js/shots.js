@@ -1,1 +1,23 @@
-window.SHOTS = { title: { bg: 'title' }, d_village: { bg: 'd_village', fog: .5, weather: 'ash' } };
+/* One entry per painting.
+   place   shots in the same place change quickly; a new place bleeds in slowly
+   focus   0 left .. 1 right: what a narrow phone screen keeps in view
+   cam     [x, y, zoom,  x, y, zoom,  seconds]: slow drift from the first to the second
+   weather rain | ash | snow | leaves      fog 0..1      night: pale rain on dark paintings */
+(function () {
+  const PUSH = [0, 0, 1.03, 0, -.006, 1.13, 11], PULL = [0, 0, 1.14, 0, 0, 1.04, 11], LEFT = [.022, 0, 1.09, -.022, 0, 1.09, 13], RIGHT = [-.022, 0, 1.09, .022, 0, 1.09, 13], RISE = [0, .02, 1.09, 0, -.02, 1.09, 12], CLOSE = [0, 0, 1.04, .006, -.004, 1.10, 10];
+  const S = window.SHOTS = {}, set = (place, o, list) => { for (const n in list) { const [focus, cam, x] = list[n]; S[n] = Object.assign({ bg: n, place, focus, cam }, o, x || {}); } };
+  const ORANGE = [.86, .40, .10], EMBER = [.93, .34, .07];
+  S.title = { bg: 'title', place: 'title', focus: .72, cam: [0, 0, 1.03, -.012, 0, 1.10, 26], weather: 'leaves', acc: ORANGE, fog: .4 };
+  set('tree', { weather: 'leaves', acc: ORANGE, fog: .35 }, { p_tree: [.5, PUSH], p_aki: [.5, CLOSE], p_ren: [.5, CLOSE], p_hands: [.5, PUSH] });
+  set('hall', { fog: .30 }, { h_wide: [.5, PUSH], h_kuroda: [.5, PUSH], h_ren: [.5, CLOSE], h_kuroda_c: [.5, CLOSE], h_sword: [.5, RIGHT] });
+  set('river', { weather: 'rain', wAmt: .55, fog: .55 }, { r_wide: [.5, LEFT], r_hana: [.5, CLOSE], r_ren: [.5, CLOSE], r_cross: [.5, RIGHT] });
+  set('village', { weather: 'ash', acc: EMBER, fog: .55 }, { v_wide: [.5, PUSH], v_arrow: [.5, CLOSE], v_hana: [.5, CLOSE], v_ren: [.5, CLOSE], v_guard: [.5, PUSH], v_knees: [.5, CLOSE], v_purse: [.5, CLOSE] });
+  set('shrine', { weather: 'rain', fog: .40 }, { s_wide: [.5, PUSH], s_aki: [.5, CLOSE], s_ren: [.5, CLOSE], s_aki_c: [.5, CLOSE], s_ren_c: [.5, CLOSE], s_hana: [.5, CLOSE], s_letter: [.5, CLOSE], s_two: [.5, PULL], s_struck: [.5, CLOSE], s_throat: [.5, PUSH] });
+  set('gate', { weather: 'rain', wAmt: .5, fog: .8 }, { s_gate: [.5, PULL] });
+  set('torch', { weather: 'rain', night: true, fog: .30 }, { t_torch: [.5, RISE], t_ren: [.5, CLOSE], t_aki: [.5, CLOSE], o_fall: [.5, PULL], o_burn: [.5, CLOSE], e_boat: [.5, LEFT] });
+  set('hall', { fog: .30 }, { o_ren: [.5, CLOSE] });
+  set('snow', { weather: 'snow', fog: .35 }, { e_snow: [.5, PUSH], e_ren0: [.5, CLOSE], e_ren: [.5, CLOSE], e_fruit: [.5, PUSH] });
+  set('hall', { fog: .35 }, { g_enter: [.5, PUSH], g_aki: [.5, CLOSE], g_ren: [.5, CLOSE], g_kuroda: [.5, PUSH], g_sword: [.5, CLOSE], g_floor: [.5, LEFT], g_men: [.5, RIGHT], g_guard: [.5, CLOSE], g_steward: [.5, CLOSE] });
+  set('tree', { weather: 'leaves', acc: ORANGE, fog: .35 }, { g_tree: [.5, PULL], g_two: [.5, PUSH] });
+  set('duel', {}, { d_village: [.5, PUSH, { weather: 'ash', acc: EMBER, fog: .55 }], d_shrine: [.5, PUSH, { weather: 'rain', fog: .5 }], d_torch: [.5, PUSH, { weather: 'rain', night: true, fog: .4 }], d_hall: [.5, PUSH, { fog: .5 }] });
+})();

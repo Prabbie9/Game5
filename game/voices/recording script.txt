@@ -1,0 +1,195 @@
+RECORDING SCRIPT
+Save each recording as its id, for example H01.mp3, in this folder.
+
+PROLOGUE
+P01   Aki            Dead. You're dead. Lie down.
+P02   Ren            You went low again. That's cheating.
+P03   Aki            It's only cheating because it works.
+P04   Ren            One day a lord will order us to fight. Father says it happens.
+P05   Aki            Then we promise now. Before any lord gets to ask.
+P06   Ren            Never draw on each other...
+P07   Aki            ...for another's sake.
+P08   Aki            For persimmons, though, I'll finish you.
+
+1. THE ORDER
+H01   Lord Kuroda    Closer, Ren. You kneel as if the floor might bite.
+H02   Lord Kuroda    Six years you have carried my letters. You never once asked what was in one. Do you know how rare that is?
+H03   Ren            It wasn't my place, my lord.
+H04   Lord Kuroda    No. That is exactly what I mean.
+H05   Lord Kuroda    This was forged for your hand. Take it.
+H06   Lord Kuroda    Keep the red cord on the scabbard. My men will know you by it.
+H07   Ren            I've done nothing to earn this.
+H08   Lord Kuroda    Not yet.
+H09   Lord Kuroda    Aki burned Kawabe village. Took the tax silver, and ran.
+H10   Ren            Aki wouldn't.
+H11   Lord Kuroda    I had the same thought. I sat with it a whole night.
+H12   Lord Kuroda    I could send forty men. Aki would kill ten. But you... Aki will let you come close.
+H20   Ren            I'll go tonight, my lord.
+H21   Lord Kuroda    You see? Anyone else would have made me explain.
+H30   Ren            Why would Aki burn a village, my lord? For silver?
+H31   Lord Kuroda    Why does a good dog bite? I find the answer matters less than the child who was bitten.
+H32   Lord Kuroda    Ask Aki, if you like. Only don't wait for the answer.
+H40   Lord Kuroda    Silence. Good. Grief should be quiet.
+H50   Lord Kuroda    Aki was seen at the river crossing. Start there.
+H51   Lord Kuroda    And Ren. Eat something first. You look thin.
+
+2. THE RIVER
+R01   Hana           Boat's full.
+R02   Ren            There's no one in it.
+R03   Hana           There's you, and that thing on your chest. I don't carry that crest.
+R04   Hana           The last men who wore it paid me well. That night I watched the smoke go up.
+R10   Ren            There. No crest. Just someone who needs to cross.
+R11   Hana           Came off easy, didn't it? Now the red cord. No? Then I still know whose you are.
+R20   Ren            I serve that house. I won't pretend I don't.
+R21   Hana           Honest, at least. Get in. I want you to see what you serve.
+R30   Ren            I'm not asking.
+R31   Hana           There it is. Took you less time than most.
+R32   Hana           Sit in the front. Where I can see your hands.
+R40   Hana           Nothing to say? Nor have the dead. Get in. Somebody from that house should look at them.
+R50   Ren            Did you see who burned it?
+R51   Hana           Ask the village. It has more to say than I do.
+
+2. THE VILLAGE
+V01   Ren            These arrows. That's Kuroda's mark.
+V02   Hana           Say it louder. Maybe the roofs will hear.
+V03   Ren            Aki could have taken the arrows. When the silver went.
+V04   Hana           What silver? Kawabe paid its tax in rice. Nobody here ever held a silver coin.
+V05   Masked man     You talk too much, ferrywoman.
+V06   Masked man     Red cord? You're his. Then stand aside. She's the last one who saw.
+V07   Ren            The last one who saw what?
+V20   Masked man     I know you. You're the one who carries the letters.
+V21   Ren            Who lit these roofs?
+V22   Masked man     I lit what I was told to light. So would you.
+V30   Ren            Run. And think about what you lit.
+V31   Masked man     He'll ask me what I saw.
+V32   Ren            Then try telling him the truth.
+V35   Hana           He was on the same leash as you. You know that?
+V38   Hana           You froze. He didn't.
+V40   Hana           You want to know about Aki? Here. Hold it.
+V41   Ren            This is Aki's purse. I sewed that patch.
+V42   Hana           Two years' pay in it. It bought nineteen crossings. Children first.
+V43   Hana           Aki stood in the river to the chest and passed them up to me.
+V44   Ren            Aki got them out.
+V45   Hana           There's an old shrine, by a persimmon tree. Go on ahead. I'll bring bandages.
+V46   Ren            I know the tree.
+
+3. THE REUNION
+A01   Aki            I hoped he'd send someone I could hate.
+A02   Ren            Aki. You're bleeding.
+A03   Aki            New sword. Red cord. He dressed you up for it.
+A04   Ren            I came to talk.
+A05   Aki            They all came to talk.
+A06   Ren            You went low.
+A07   Aki            You remembered.
+A10   Aki            There. That's what he paid for.
+A11   Ren            Aki. I didn't mean to.
+A12   Aki            You did. For a second, you did.
+A20   Aki            You had me. Why did you stop?
+A21   Ren            Because I had you.
+A30   Aki            Pick it up. Pick it up, Ren! I could kill you.
+A31   Ren            I know. You always could.
+A38   Aki            Your hands are shaking.
+A39   Ren            So are yours.
+A40   Hana           Enough, both of you. I've carried too many bodies this month.
+A41a  Hana           This one took the crest off when I asked. Hated it. Did it.
+A41b  Hana           This one wore the crest right up to my boat. But was honest about it.
+A41c  Hana           This one put a hand on a sword to get across my river. You should know that.
+A41d  Hana           This one wouldn't say a word about the crest. Not one.
+A42a  Hana           Then stood between me and a blade, and let the man live after.
+A42b  Hana           Then saved my life, and killed a man who was already on his knees.
+A42c  Hana           Then stopped the man who came to kill me. And let him slip off.
+A43a  Aki            From Hana, that's a love song.
+A43b  Aki            So that's what six years in his house does.
+A43c  Aki            That sounds like Ren. Halfway there.
+A44   Aki            Did you even ask him why I'd do it?
+A45a  Ren            I asked. He told me not to wait for your answer.
+A46a  Aki            And here you are. Waiting.
+A45b  Ren            No.
+A46b  Aki            Well. That's honest.
+A50   Aki            Here. That's his seal. Read it.
+A51   Ren            “Kawabe hid rice from the tax. Burn it. Leave no one to complain.”
+A52   Ren            This is addressed to you.
+A53   Aki            I said no. So he sent others. I kept the paper, and got out who I could.
+A54   Ren            When did he give you this?
+A55   Aki            He didn't. You did.
+A56   Aki            At the gate, in the rain. You put it in my hand and asked if I'd eaten.
+A57   Ren            I didn't know what it said.
+A58   Aki            I know. You never asked.
+A60   Aki            You said something to me once, under this tree. Do you still have it?
+A61   Ren            Never draw on each other for another's sake.
+A62   Ren            I broke it today. I won't again.
+A63   Aki            ...You still say it like you're ten.
+A65   Ren            We were children, Aki.
+A66   Aki            We were. We were better at it.
+A68   Ren            Sticks and fruit. That's all it was.
+A69   Aki            Then I've been carrying it alone. No wonder it got heavy.
+A70   Aki            You can't even say it.
+
+4. THE CHOICE
+T01   Hana           Lights. On the lower path. A lot of them.
+T02   Ren            No one knew I'd come here.
+T03   Aki            That cord. You can see it from a mile off.
+T04   Aki            He didn't send you to kill me, Ren. He sent you to find me.
+T05   Ren            “Aki will let you come close.”
+T06   Hana           I'll ready the boat. Whatever you two are, decide it fast.
+T07   Aki            So. What are you, Ren?
+
+4. AKI REFUSES
+X01   Aki            You cut me, Ren. Tonight. I can't face him and watch you too.
+X02   Aki            Sticks and fruit, you said. I won't die next to someone who thinks that.
+X03   Aki            You drew on a ferrywoman because she said no. What will you do when he says it?
+X04   Aki            You killed a man on his knees. In that hall, you'd make us what he says we are.
+X05   Aki            I asked you for one true thing under this tree. You gave me an excuse.
+X06   Aki            I believe you mean it. I don't believe you'd hold. Not in front of him.
+X10   Aki            So choose something you can actually do. Quickly.
+
+4. THE CHOICE
+T10   Aki            Ren! They're on the steps!
+
+ENDING: OBEY
+O01   Ren            I'm sorry, Aki.
+O02   Aki            Don't be sorry. Be sure. One of us should be.
+O03   Aki            I'm so tired, Ren.
+O04   Aki            You... went low.
+O10   Lord Kuroda    And the paper Aki carried?
+O11   Ren            Burned.
+O12   Lord Kuroda    You read it, of course.
+O13   Ren            I don't read your letters, my lord.
+O14   Lord Kuroda    And that is why I love you like a son.
+O15   Lord Kuroda    You let one of my men run, at Kawabe. I have corrected that for you.
+O16   Lord Kuroda    There is a ferrywoman at the crossing. Hana, I think. She has been telling stories.
+O17   Lord Kuroda    She will let you come close.
+O18   Ren            Yes, my lord.
+
+ENDING: ESCAPE
+E01   Ren            They follow the cord. So let them follow it. Take the paper and go with Hana.
+E02   Aki            They'll kill you.
+E03   Ren            Not quickly.
+E04   Aki            We said never for another's sake.
+E05   Ren            This one's for mine. Go!
+E11   Ren            My face is on every signpost from here to the coast. It's a bad likeness.
+E12   Ren            I move at dusk. I sleep lightly. Nobody gets near my fire without my hearing.
+E13   Ren            ...Almost nobody.
+E14   Ren            You could have woken me.
+E15   Ren            Cheat.
+
+ENDING: TOGETHER
+G01   Ren            He gave me a sword. I'd like to return it.
+G02   Aki            That is the worst plan you've ever had.
+G03   Aki            Help me up.
+G04   Hana           No crest, no charge. Get in, the pair of you.
+G10   Lord Kuroda    Ren. And you've brought Aki home alive. How thoughtful.
+G11   Aki            I've brought your letter back, my lord. Your men should hear it.
+G12   Aki            “Kawabe hid rice from the tax. Burn it. Leave no one to complain.”
+G13   Lord Kuroda    A forged seal and a thief's story. Who in this room believes it?
+G14   Ren            I do. I delivered it.
+G15   Lord Kuroda    Six years, and now you find a voice. Very well. Show me you can use the sword as well.
+G20   Lord Kuroda    Finish it, then. That is my sword in your hand.
+G21   Ren            I know. I'm giving it back.
+G22   Lord Kuroda    Take them. ...Take them!
+G23a  Masked man     I was at Kawabe. I lit the first roof. Every word of it is true.
+G23b  Old steward    Thirty years I have kept that seal, my lord. It is yours.
+G31   Child          Dead! You're dead. Lie down.
+G32   Other child    You went low! That's cheating!
+G33   Aki            Should we tell them?
+G34   Ren            No. It's a good one to find out.
