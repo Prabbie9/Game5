@@ -19,5 +19,17 @@
   set('snow', { weather: 'snow', fog: .35 }, { e_snow: [.5, PUSH], e_ren0: [.5, CLOSE], e_ren: [.5, CLOSE], e_fruit: [.5, PUSH] });
   set('hall', { fog: .35 }, { g_enter: [.5, PUSH], g_aki: [.5, CLOSE], g_ren: [.5, CLOSE], g_kuroda: [.5, PUSH], g_sword: [.5, CLOSE], g_floor: [.5, LEFT], g_men: [.5, RIGHT], g_guard: [.5, CLOSE], g_steward: [.5, CLOSE] });
   set('tree', { weather: 'leaves', acc: ORANGE, fog: .35 }, { g_tree: [.5, PULL], g_two: [.5, PUSH] });
-  set('duel', {}, { d_village: [.5, PUSH, { weather: 'ash', acc: EMBER, fog: .55, veil: [.90, .885, .85, .30] }], d_shrine: [.5, PUSH, { weather: 'rain', fog: .5, veil: [.90, .90, .88, .40] }], d_torch: [.5, PUSH, { weather: 'rain', night: true, fog: .4, veil: [.62, .47, .40, .24] }], d_hall: [.5, PUSH, { fog: .5, veil: [.66, .60, .54, .24] }] });
+  set('duel', {}, { d_village: [.5, PUSH, { weather: 'ash', acc: EMBER, fog: .55, veil: [.90, .885, .85, .30] }], d_shrine: [.5, PUSH, { weather: 'rain', fog: .5, veil: [.90, .90, .88, .40] }], d_torch: [.5, PUSH, { weather: 'rain', night: true, fog: .4, veil: [.62, .47, .40, .12] }], d_hall: [.5, PUSH, { fog: .5, veil: [.66, .60, .54, .16] }] });
+
+  /* ---- life in each painting, measured on the painting itself (0..1 across and down) ----
+     lamps [x, y, radius, strength]   lids [eye x, eye y, half width, half height]   mouth [x, y, half width, how far it opens]   wind [x, y, radius, amount]
+     man(): one breathing figure: middle of the body, middle of the head, size (1 = medium shot) */
+  const man = (bx, by, hx, hy, s, f) => [{ x: bx, y: by, rx: .14 * s, ry: .24 * s, dy: -.0045 * s, sc: .009, f: f || 1.5 }, { x: hx, y: hy, rx: .065 * s, ry: .15 * s, rot: .014, dy: -.003 * s, f: f || 1.5 }];
+  const CANDLE = [1, .50, .16, .22], FIRE = [1, .42, .12, .30];
+  const tune = (n, o) => Object.assign(S[n], o);
+  tune('h_wide', { lamps: [[.194, .67, .09, .9], [.811, .67, .09, .9], [.243, .62, .10, .8], [.770, .62, .10, .8], [.64, .575, .09, .6]], glow: CANDLE, bones: man(.5, .55, .5, .41, .45) });
+  tune('h_ren', { who: 'REN', lids: [[.5145, .2630, .0085, .0056], [.5415, .2575, .0062, .0064]], mouth: [.5235, .3135, .0078, .0060], lamps: [[.845, .585, .19, 1], [.154, .615, .08, .8]], glow: CANDLE, bones: man(.5, .6, .515, .24, 1) });
+  tune('r_wide', { bones: [...man(.225, .45, .235, .2, .7), { x: .75, y: .66, rx: .17, ry: .30, dy: .0045, rot: .006, f: .8 }], wind: [[.07, .72, .16, .008], [.94, .52, .13, .007], [.36, .86, .17, .009]] });
+  tune('d_hall', { lamps: [[.075, .41, .13, 1], [.94, .405, .13, 1], [.234, .475, .07, .8], [.755, .50, .07, .8], [.857, .485, .09, .8]], glow: CANDLE });
+  tune('d_torch', { lamps: [[.80, .57, .14, 1], [.72, .61, .10, .8], [.64, .63, .07, .7]], glow: FIRE });
 })();
