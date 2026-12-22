@@ -139,11 +139,16 @@
   // mouths: syllables, only while this character is the one speaking
   let speaking = null, sayT = 0, sayEnd = 0;
   function talk(d) { if (window.TEST_TALK != null) return window.TEST_TALK; if (!d.mouth || d.who !== speaking) return 0; const x = now - sayT, r = sayEnd - now; if (r < 0) return 0; const a = .5 * Math.sin(x * 25.1) + .34 * Math.sin(x * 38.3 + 1) + .28 * Math.sin(x * 9.7 + 2) + .30; return Math.max(0, Math.min(1, a)) * Math.min(1, x / .12) * Math.min(1, r / .2); }
+  // Keep a camera move inside its painting: work out the furthest any corner looks, and ease the move inward until it fits.
+  const mix = (a, b, k) => a + (b - a) * k, fits = new Map();
+  function over(c) { const B = [(c[0] + c[3]) / 2, (c[1] + c[4]) / 2, (c[2] + c[5]) / 2]; let m = 0; for (const e of [0, .5, 1]) for (const d of [0, 1]) { const z = mix(c[2], c[5], e), r = z / B[2], h = .5 / (B[2] * mix(1 + (r - 1) * .35, r, d)); for (const a of [0, 1]) m = Math.max(m, Math.abs(B[a] + (mix(c[a], c[a + 3], e) - B[a]) * mix(.4, 1.1, d)) + h - .494); } return m; }
+  function fit(d) { let c = fits.get(d); if (c) return c; c = [...(d.cam || [0, 0, 1.05, .01, 0, 1.12, 16])]; for (let i = 0; i < 80 && over(c) > 0; i++) { for (const a of [0, 1, 3, 4]) c[a] *= .95; if (i > 12) { c[2] = Math.max(c[2], 1.02) + .002; c[5] = Math.max(c[5], 1.02) + .002; } } fits.set(d, c); return c; }
+
   function drawShot(s, fb) {
     const d = s.def, u = P.shot.u, T = now - s.t0; if (d.draw) { d.draw(gl, fb, now, rect); return; }
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb.f); gl.viewport(0, 0, fb.w, fb.h); gl.disable(gl.BLEND); gl.useProgram(P.shot.p); gl.bindVertexArray(quad);
     bind(0, s.bg.t, u.bg); bind(1, (s.dp || s.bg).t, u.dp); bind(2, tex.noise.t, u.nz);
-    const c = d.cam || [0, 0, 1.05, .01, 0, 1.12, 16], k = 1 - Math.exp(-T / c[6]), e = k * k * (3 - 2 * k) * .35 + k * .65;   // eases away and never quite stops
+    const c = fit(d), k = 1 - Math.exp(-T / c[6]), e = k * k * (3 - 2 * k) * .35 + k * .65;   // eases away and never quite stops
     const nw = fb.w / fb.h, cr = crop(d.pan && nw < 1.2 ? { focus: d.pan[0] + (d.pan[1] - d.pan[0]) * ease(Math.min(1, Math.max(0, T - .6) / (d.pan[2] || 6))) } : d, nw), sx = shake ? Math.sin(now * 71) * shake : 0, sy = shake ? Math.sin(now * 83 + 1) * shake : 0;
     gl.uniform1f(u.t, now); gl.uniform1f(u.hasD, s.dp ? 1 : 0); gl.uniform1f(u.fog, d.fog == null ? .35 : d.fog); gl.uniform1f(u.dim, 1);
     gl.uniform4f(u.cam, c[0] + (c[3] - c[0]) * e + sx, c[1] + (c[4] - c[1]) * e + sy, c[2] + (c[5] - c[2]) * e, cr.cx); gl.uniform2f(u.asp, cr.ax, cr.ay); gl.uniform3f(u.base, (c[0] + c[3]) / 2, (c[1] + c[4]) / 2, (c[2] + c[5]) / 2);
