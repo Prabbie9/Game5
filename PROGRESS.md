@@ -12,3 +12,4 @@ raw audio: tools/sound/make_sound.py builds game/assets/sound (flute samples fro
 - [x] sound built
 - [x] engine first pass: game/js/{audio,stage,ui,story,main}.js, tools/build/style.src.css (still to do: fighters.js, shots.js, tools/build/build.py)
 - [ ] shot paintings running from tools/art/shots.py into /opt/art/out
+- [x] duel fighters: tools/art/body.py (inflates m_NAME.png paintings), game/js/fighters.js. Check poses with tools/test/pose.js

@@ -70,7 +70,7 @@
 
   /* ---- chapters and saving ---- */
   async function play(ch) {
-    const me = ++run; paused = false; UI.duel(false); UI.subtitle(null); $('#choice').hidden = true; UI.ending(null); if (s.meter) g.meter(s.meter); else UI.meter(null); document.body.classList.add('playing');
+    const me = ++run; paused = Stage.paused = false; UI.duel(false); UI.subtitle(null); $('#choice').hidden = true; UI.ending(null); if (s.meter) g.meter(s.meter); else UI.meter(null); document.body.classList.add('playing');
     try {
       for (;;) {
         store.save = { ch, s: { ...s } }; if (ch === 'torches') store.atChoice = { ...s }; keep(); window.LOG && LOG.push('>' + ch);
@@ -82,7 +82,7 @@
   }
   function toTitle() { run++; Sound.stopFlute(); Sound.ambience({ a_wind: .35 }); UI.duel(false); UI.meter(null); UI.subtitle(null); $('#choice').hidden = true; document.body.classList.remove('playing'); Stage.show('title'); UI.title(true, go); }
   function go(cont) { Sound.start(); Sound.setEnabled(store.sound); UI.title(false); Sound.fx('s_ink', .8); if (cont && store.save && STORY.chapters[store.save.ch]) { s = Object.assign(STORY.fresh(), store.save.s); play(store.save.ch); } else { s = STORY.fresh(); play(STORY.first); } }
-  function menu(on) { if (on && !document.body.classList.contains('playing')) return; paused = on; UI.menu(on, a => { UI.menu(false); paused = false; if (a === 'title') toTitle(); }); }
+  function menu(on) { if (on && !document.body.classList.contains('playing')) return; paused = Stage.paused = on; UI.menu(on, a => { UI.menu(false); paused = Stage.paused = false; if (a === 'title') toTitle(); }); }
 
   /* ---- input ---- */
   $('#menuBtn').onclick = e => { e.stopPropagation(); menu($('#menu').hidden); };

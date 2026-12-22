@@ -5,7 +5,7 @@
    All motion is a function of time, never of frame count, so it looks the same at 60 or 144 Hz. */
 (function () {
   let gl, cv, W = 0, H = 0, DPR = 1, quad, P = {}, tex = {}, now = 0, last = 0, rect = { x: 0, y: 0, w: 1, h: 1 }, portrait = false;
-  let cur = null, prev = null, trans = null, shake = 0, flash = 0, weather = null, wAmt = 0, wNext = null, running = true, slashes = [];
+  let cur = null, prev = null, trans = null, shake = 0, flash = 0, weather = null, wAmt = 0, wNext = null, running = true, paused = false, slashes = [];
   const VS = `#version 300 es
   in vec2 p; out vec2 v; void main(){ v=p*.5+.5; gl_Position=vec4(p,0.,1.); }`;
   const HEAD = `#version 300 es
@@ -96,7 +96,7 @@
     opt = opt || {}; const e = tex[name]; if (e) { e.used = now; return e.ready; }
     const me = tex[name] = { used: now, keep: !!opt.keep };
     me.ready = (async () => {
-      const pk = window.ART_INDEX[name]; if (!pk) throw new Error('unknown painting ' + name); await pack(pk);
+      const pk = window.ART_INDEX[name]; if (!pk) throw new Error('unknown painting ' + name); if (!window.ART[name]) await pack(pk);
       const im = new Image(); im.src = window.ART[name]; await im.decode();
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); wrap(!!opt.repeat, !!opt.mip); if (opt.mip) gl.generateMipmap(gl.TEXTURE_2D); me.t = t; me.w = im.width; me.h = im.height; trim(); return me;
@@ -144,10 +144,14 @@
     gl.uniform4fv(u.bone, B); gl.uniform4fv(u.mov, M); gl.uniform1i(u.nb, bn.length); const w = d.wind || [.5, .5, .3, 0]; gl.uniform4f(u.wind, w[0], w[1], w[2], w[3]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
+  function plate(def, fb, c) {
+    const e = tex[def.bg]; if (!e || !e.t) return; const u = P.shot.u; gl.useProgram(P.shot.p); gl.bindVertexArray(quad); bind(0, e.t, u.bg); bind(1, e.t, u.fg); bind(2, tex.noise.t, u.nz); const cr = crop({ focus: .5 }, fb.w / fb.h), sx = shake ? Math.sin(now * 71) * shake : 0, sy = shake ? Math.sin(now * 83 + 1) * shake : 0;
+    gl.uniform1f(u.t, now); gl.uniform1f(u.hasFg, 0); gl.uniform1f(u.fog, def.fog == null ? .5 : def.fog); gl.uniform1f(u.dim, 1); gl.uniform4f(u.cam, c[0] + sx, c[1] + sy, c[2], cr.cx); gl.uniform2f(u.asp, cr.ax, cr.ay); gl.uniform1i(u.nb, 0); gl.uniform4f(u.wind, .5, .5, .3, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
   const KIND = { rain: 0, ash: 1, snow: 2, leaves: 3 };
   let perf = { n: 0, slow: 0 };
   function loop(ts) {
-    if (!running) return; requestAnimationFrame(loop); const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts; now += dt; frame(dt);
+    if (!running) return; requestAnimationFrame(loop); const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts; const st = paused ? 0 : dt * (window.TESTING ? (window.TEST_SPEED || 1) : 1); now += st; frame(st);
     if (!window.TESTING && dt > 0) { perf.n++; if (dt > .024) perf.slow++; if (perf.n === 150) { if (perf.slow > 75 && quality > .5) { quality *= .8; resize(); } perf = { n: 0, slow: 0 }; } }  // slow machine: paint smaller, stay smooth
   }
   function frame(dt) {
@@ -175,7 +179,7 @@
     prev = cur; cur = s; trans = prev ? { t0: now, dur: opt.cut ? .16 : same ? .5 : 1.7, kind: opt.cut || same ? 1 : 0 } : null;
   }
   function slash(a, b, c, o) { o = o || {}; slashes.push({ a, b, c: c || [.06, .055, .05], t0: now, draw: o.draw || .11, life: o.life || .75 }); }
-  window.Stage = { init, show, slash, preload: n => { const d = window.SHOTS[n]; if (d) ready(d).catch(() => {}); }, texture, prog, target, bind, wrap, crop, VS, HEAD,
+  window.Stage = { init, show, slash, preload: n => { const d = window.SHOTS[n]; if (d) ready(d).catch(() => {}); }, texture, prog, target, bind, plate, shotProg: () => P.shot, get paused() { return paused; }, set paused(v) { paused = v; }, wrap, crop, VS, HEAD,
     shake: v => { shake = Math.max(shake, v); }, flash: v => { flash = Math.max(flash, v); },
     get now() { return now; }, get gl() { return gl; }, get rect() { return rect; }, get portrait() { return portrait; }, get cur() { return cur; }, get tex() { return tex; }, get quad() { return quad; },
     // for tests: step time by hand
