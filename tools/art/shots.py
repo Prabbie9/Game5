@@ -80,4 +80,5 @@ s('d_village',F+"Side view stage of "+VIL+", charred house skeletons left and ri
 s('d_shrine',F+"Side view stage of "+SHR+", shrine on the far right, tree on the far left with branches reaching over the top, wet grass."+N,P)
 s('d_torch',F+"Side view stage of "+SHR+" at night, a row of burning torches in the misty distance, shrine on the far right."+N,T)
 s('d_hall',F+"Side view stage of "+HALL+", tall candle stands and pillars left and right, pale smoky glow in the middle, polished floor."+N,V)
+J.sort(key=lambda j: 0 if j['name'][0]=='c' or j['name'][:2]=='m_' or j['name'] in('h_kuroda','s_aki','title_a') else 1 if j['name'][:2]=='d_' else 2)
 json.dump(J,open('/opt/art/shots.json','w')); print(len(J))

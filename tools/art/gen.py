@@ -4,7 +4,7 @@ import sys, json, os, hashlib, time, gc, torch
 from PIL import Image
 torch.set_num_threads(4)
 jobs = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
-E = '/opt/art/emb'
+E = '/opt/art/emb'; os.makedirs(E, exist_ok=True)   # cached prompt readings; safe to delete only when no painter is running
 todo = [j for j in jobs if not os.path.exists(f"{out}/{j['name']}.png")]
 key = lambda p: f"{E}/{hashlib.md5(p.encode()).hexdigest()}.pt"
 need = sorted({j['prompt'] for j in todo if not os.path.exists(key(j['prompt']))})
