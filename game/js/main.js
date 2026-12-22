@@ -18,10 +18,10 @@
     async shot(name, o) { o = o || {}; const me = run; await Stage.show(name, o); alive(me); if (o.hold) await wait(o.hold, null, d => { skip = d; }); skip = null; },
     async say(id, shot) {
       const l = UI.line[id], me = run; if (!l) throw new Error('missing line ' + id); if (shot) await g.shot(shot); window.LOG && LOG.push(id);
-      const v = await Sound.voice(id); alive(me); UI.subtitle(id);
+      const v = await Sound.voice(id); alive(me); UI.subtitle(id); Stage.speak(l.who, v ? (isFinite(v.audio.duration) ? v.audio.duration : 6) : Math.min(lineTime(l) * .82, .25 + l.text.length / 17));
       if (v) { let out = false; await wait(600, null, d => { v.done.then(() => d('voice')); skip = () => { out = true; v.stop(); }; }).catch(e => { v.audio.pause(); throw e; }); if (!out) await wait(D.timing.pauseAfterLine); }
       else { let t0 = performance.now(); await wait(lineTime(l), null, d => { skip = () => { if (performance.now() - t0 > 220) d('skip'); }; }); await wait(D.timing.pauseAfterLine * .6); }
-      skip = null; alive(me); UI.subtitle(null); await wait(.12);
+      skip = null; alive(me); UI.subtitle(null); Stage.speak(null); await wait(.12);
     },
     async choose(id, shot) {
       if (shot) await g.shot(shot); const me = run; UI.subtitle(null); Sound.fx('s_bell', .5); let ans = 'S', tick = 99;

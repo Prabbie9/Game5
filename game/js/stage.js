@@ -11,22 +11,23 @@
   const HEAD = `#version 300 es
   precision highp float; in vec2 v; out vec4 o; uniform float t;
   `;
-  // --- one painting: far layer + near layer, camera, breathing and wind ---------------------------------------
-  const FS_SHOT = HEAD + `uniform sampler2D bg, fg, nz; uniform float hasFg, flip, fog, dim; uniform vec4 cam; uniform vec2 asp; uniform vec4 bone[6]; uniform vec4 mov[6]; uniform int nb; uniform vec4 wind;
-  vec2 look(vec2 u, float depth){ return (u-.5)/mix(1.,cam.z,depth) + .5 + cam.xy*depth; }
+  // --- one painting: depth parallax, breathing, wind, blinking, candle light ---------------------------------
+  const FS_SHOT = HEAD + `uniform sampler2D bg, dp, nz; uniform float hasD, fog, dim; uniform vec4 cam; uniform vec2 asp; uniform vec4 bone[6]; uniform vec4 mov[6]; uniform int nb; uniform vec4 wind[3]; uniform vec4 lamp[5]; uniform vec4 lcol; uniform vec4 lid[2]; uniform vec2 lidk; uniform vec4 mth;
+  vec2 look(vec2 u, float d){ return (u-.5)/mix(1.+(cam.z-1.)*.55,cam.z,d) + .5 + cam.xy*mix(.45,1.15,d); }
   void main(){
     vec2 u=vec2(v.x,1.-v.y); u=(u-.5)*asp+vec2(cam.w,.5);
-    vec2 b=look(u,.55); vec3 c=texture(bg,b).rgb;
-    float n1=texture(nz,b*vec2(.6,.9)+vec2(t*.006,-t*.004)).r, n2=texture(nz,b*vec2(1.3,1.9)+vec2(-t*.011,-t*.003)).g;
-    float mist=smoothstep(.35,.95,n1*.65+n2*.45)*fog; vec3 paper=vec3(.925,.905,.86);
-    float lum=dot(c,vec3(.33)); c=mix(c,mix(c,vec3(.93,.91,.87)*mix(.45,1.,smoothstep(.0,.55,lum)),.75),mist);
-    if(hasFg>.5){
-      vec2 f=look(u,1.), d=vec2(0.);
-      for(int i=0;i<nb;i++){ vec2 q=(f-bone[i].xy)/bone[i].zw; float w=exp(-dot(q,q)); vec2 r=f-bone[i].xy; d+=w*(mov[i].xy+vec2(-r.y,r.x)*mov[i].z+r*mov[i].w); }
-      float g=texture(nz,f*.55+vec2(-t*.05,t*.013)).r-.5, g2=texture(nz,f*1.4+vec2(-t*.13,t*.02)).r-.5;
-      vec2 wq=(f-wind.xy)/max(wind.z,.001); float ww=1.-exp(-dot(wq,wq)*.7); d+=wind.w*ww*vec2(g*1.3+g2*.5,g2*.5);
-      vec4 k=texture(fg,f-d); c=mix(c,k.rgb,k.a);
-    }
+    float d=.6; if(hasD>.5){ for(int i=0;i<4;i++) d=mix(d,texture(dp,look(u,d)).r,.8); } vec2 f=look(u,d);
+    vec2 m=vec2(0.);
+    for(int i=0;i<nb;i++){ vec2 q=(f-bone[i].xy)/bone[i].zw; float w=exp(-dot(q,q)); vec2 r=(f-bone[i].xy)*vec2(1.778,1.); vec2 k=vec2(-r.y,r.x)*mov[i].z+r*mov[i].w; m+=w*(mov[i].xy+k*vec2(.5625,1.)); }
+    for(int i=0;i<3;i++) if(wind[i].w>0.){ vec2 q=(f-wind[i].xy)/wind[i].z*vec2(1.778,1.); float w=exp(-dot(q,q)); float g=texture(nz,f*.7+vec2(-t*.045,t*.012)).r-.5, g2=texture(nz,f*1.9+vec2(-t*.11,t*.03)).r-.5; m+=wind[i].w*w*vec2(g*1.2+g2*.6,(g2-g)*.5); }
+    vec2 s=clamp(f-m,.001,.999);
+    for(int i=0;i<2;i++) if(lid[i].z>0.){ vec2 e=s-lid[i].xy; float qx=e.x/lid[i].z, h=lid[i].w, bow=1.-qx*qx; if(bow>0.&&e.y<h*sqrt(bow)){ float w=clamp((e.y+2.5*h)/(1.95*h),0.,1.); s.y-=lidk.x*1.5*h*sqrt(bow)*w; } }   // the painted upper lid is drawn down over the eye
+    float inside=0.; if(mth.z>0.&&lidk.y>.01){ vec2 e=s-mth.xy; float qx=e.x/mth.z, bow=1.-qx*qx; if(bow>0.&&e.y>0.){ float op=lidk.y*mth.w*bow; float aa=fwidth(e.y)*1.2; inside=1.-smoothstep(op-aa,op+aa,e.y); s.y-=op*(1.-clamp((e.y-op)/(mth.w*6.),0.,1.)); } }   // lower lip and chin
+    vec3 c=texture(bg,s).rgb; c=mix(c,vec3(.13,.075,.07),inside*.92);
+    float n1=texture(nz,f*vec2(.6,.9)+vec2(t*.006,-t*.004)).r, n2=texture(nz,f*vec2(1.3,1.9)+vec2(-t*.011,-t*.003)).g;
+    float mist=smoothstep(.38,.95,n1*.65+n2*.45)*fog*(1.-smoothstep(.45,.95,d)*.85); float lum=dot(c,vec3(.33)); c=mix(c,mix(c,vec3(.93,.91,.87)*mix(.45,1.,smoothstep(.0,.55,lum)),.75),mist);
+    float L=0.; for(int i=0;i<5;i++) if(lamp[i].z>0.){ vec2 q=(f-lamp[i].xy)*vec2(1.778,1.)/lamp[i].z; float fl=.72+.28*(texture(nz,vec2(t*.11+float(i)*.37,.5)).r*1.3+texture(nz,vec2(t*.53,float(i)*.21)).b*.35); L+=exp(-dot(q,q))*lamp[i].w*fl; }
+    L=1.-exp(-L); c+=c*L*lcol.rgb*.62+lcol.rgb*L*.07; c*=1.-lcol.w*(1.-clamp(L*1.4,0.,1.))*(.5+.5*texture(nz,vec2(t*.09,.13)).r);
     o=vec4(c*dim,1.);
   }`;
   // --- a moving clip (pre-rendered painting in motion) --------------------------------------------------------
@@ -104,7 +105,7 @@
     return me.ready;
   }
   function trim() { const l = Object.entries(tex).filter(([k, e]) => e.t && !e.keep && !inUse(k)).sort((a, b) => a[1].used - b[1].used); while (l.length > 12) { const [k, e] = l.shift(); gl.deleteTexture(e.t); delete tex[k]; } }
-  const inUse = k => [cur, prev].some(s => s && s.def && (s.def.bg === k || s.def.fg === k));
+  const inUse = k => [cur, prev].some(s => s && s.def && k.split('__')[0] === s.def.bg);
 
   function resize() {
     const w = innerWidth, h = innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2); let k = DPR; if (Math.max(w, h) * k > 1920) k = 1920 / Math.max(w, h); k *= quality;
@@ -131,22 +132,29 @@
     const pa = 16 / 9; let ax = 1, ay = 1; if (aspect < pa) ax = aspect / pa; else ay = pa / aspect; const f = def.focus == null ? .5 : def.focus;
     return { ax, ay, cx: Math.min(1 - ax / 2, Math.max(ax / 2, ax > .97 ? .5 : f)) };
   }
+  // blinks: every few seconds, quick to shut, slower to open
+  function blink(T) { const P = 4.3, n = Math.floor(T / P), h = Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1, x = T - n * P - .6 - h * 3.0; return x < 0 || x > .30 ? 0 : x < .08 ? ease(x / .08) : x < .12 ? 1 : 1 - ease((x - .12) / .18); }
+  // mouths: syllables, only while this character is the one speaking
+  let speaking = null, sayT = 0, sayEnd = 0;
+  function talk(d) { if (window.TEST_TALK != null) return window.TEST_TALK; if (!d.mouth || d.who !== speaking) return 0; const x = now - sayT, r = sayEnd - now; if (r < 0) return 0; const a = .5 * Math.sin(x * 25.1) + .34 * Math.sin(x * 38.3 + 1) + .28 * Math.sin(x * 9.7 + 2) + .30; return Math.max(0, Math.min(1, a)) * Math.min(1, x / .12) * Math.min(1, r / .2); }
   function drawShot(s, fb) {
     const d = s.def, u = P.shot.u, T = now - s.t0; if (d.draw) { d.draw(gl, fb, now, rect); return; }
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb.f); gl.viewport(0, 0, fb.w, fb.h); gl.disable(gl.BLEND); gl.useProgram(P.shot.p); gl.bindVertexArray(quad);
-    bind(0, s.bg.t, u.bg); bind(1, (s.fg || s.bg).t, u.fg); bind(2, tex.noise.t, u.nz);
-    const c = d.cam || [0, 0, 1.05, .01, 0, 1.12, 16], k = 1 - Math.exp(-T / c[6]), e = .5 - .5 * Math.cos(Math.PI * k); // never quite stops
+    bind(0, s.bg.t, u.bg); bind(1, (s.dp || s.bg).t, u.dp); bind(2, tex.noise.t, u.nz);
+    const c = d.cam || [0, 0, 1.05, .01, 0, 1.12, 16], k = 1 - Math.exp(-T / c[6]), e = k * k * (3 - 2 * k) * .35 + k * .65;   // eases away and never quite stops
     const cr = crop(d, fb.w / fb.h), sx = shake ? Math.sin(now * 71) * shake : 0, sy = shake ? Math.sin(now * 83 + 1) * shake : 0;
-    gl.uniform1f(u.t, now); gl.uniform1f(u.hasFg, s.fg ? 1 : 0); gl.uniform1f(u.fog, d.fog == null ? .35 : d.fog); gl.uniform1f(u.dim, 1);
+    gl.uniform1f(u.t, now); gl.uniform1f(u.hasD, s.dp ? 1 : 0); gl.uniform1f(u.fog, d.fog == null ? .35 : d.fog); gl.uniform1f(u.dim, 1);
     gl.uniform4f(u.cam, c[0] + (c[3] - c[0]) * e + sx, c[1] + (c[4] - c[1]) * e + sy, c[2] + (c[5] - c[2]) * e, cr.cx); gl.uniform2f(u.asp, cr.ax, cr.ay);
     const bn = d.bones || [], B = new Float32Array(24), M = new Float32Array(24);
-    bn.forEach((b, i) => { B.set([b.x, b.y, b.rx, b.ry], i * 4); const w = (f, ph) => Math.sin(now * f + ph); const h = b.h || 0; M.set([(b.dx || 0) * (.7 * w(.53, h) + .3 * w(1.17, h + 2)), (b.dy || 0) * w(b.f || 1.45, h), (b.rot || 0) * (.65 * w(.41, h + 1) + .35 * w(.93, h)), (b.sc || 0) * w(b.f || 1.45, h)], i * 4); });
-    gl.uniform4fv(u.bone, B); gl.uniform4fv(u.mov, M); gl.uniform1i(u.nb, bn.length); const w = d.wind || [.5, .5, .3, 0]; gl.uniform4f(u.wind, w[0], w[1], w[2], w[3]);
+    bn.forEach((b, i) => { B.set([b.x, b.y, b.rx, b.ry], i * 4); const w = (f, ph) => Math.sin(now * f + ph), h = b.h || 0; M.set([(b.dx || 0) * (.7 * w(.53, h) + .3 * w(1.17, h + 2)), (b.dy || 0) * w(b.f || 1.45, h), (b.rot || 0) * (.65 * w(.41, h + 1) + .35 * w(.93, h)), (b.sc || 0) * w(b.f || 1.45, h)], i * 4); });
+    gl.uniform4fv(u.bone, B); gl.uniform4fv(u.mov, M); gl.uniform1i(u.nb, bn.length); const Wd = new Float32Array(12); (d.wind || []).forEach((w, i) => Wd.set(w, i * 4)); gl.uniform4fv(u.wind, Wd);
+    const Lp = new Float32Array(20); (d.lamps || []).forEach((l, i) => Lp.set(l, i * 4)); gl.uniform4fv(u.lamp, Lp); gl.uniform4fv(u.lcol, d.glow || [1, .55, .2, 0]);
+    const Ld = new Float32Array(8); (d.lids || []).forEach((l, i) => Ld.set(l, i * 4)); gl.uniform4fv(u.lid, Ld); const bl = window.TEST_BLINK != null ? window.TEST_BLINK : blink(T + 1.3); gl.uniform2f(u.lidk, bl, talk(d)); gl.uniform4fv(u.mth, d.mouth || [0, 0, 0, 0]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   function plate(def, fb, c) {
-    const e = tex[def.bg]; if (!e || !e.t) return; const u = P.shot.u; gl.useProgram(P.shot.p); gl.bindVertexArray(quad); bind(0, e.t, u.bg); bind(1, e.t, u.fg); bind(2, tex.noise.t, u.nz); const cr = crop({ focus: .5 }, fb.w / fb.h), sx = shake ? Math.sin(now * 71) * shake : 0, sy = shake ? Math.sin(now * 83 + 1) * shake : 0;
-    gl.uniform1f(u.t, now); gl.uniform1f(u.hasFg, 0); gl.uniform1f(u.fog, def.fog == null ? .5 : def.fog); gl.uniform1f(u.dim, 1); gl.uniform4f(u.cam, c[0] + sx, c[1] + sy, c[2], cr.cx); gl.uniform2f(u.asp, cr.ax, cr.ay); gl.uniform1i(u.nb, 0); gl.uniform4f(u.wind, .5, .5, .3, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const e = tex[def.bg]; if (!e || !e.t) return; const u = P.shot.u; gl.useProgram(P.shot.p); gl.bindVertexArray(quad); bind(0, e.t, u.bg); bind(1, e.t, u.dp); bind(2, tex.noise.t, u.nz); const cr = crop({ focus: .5 }, fb.w / fb.h), sx = shake ? Math.sin(now * 71) * shake : 0, sy = shake ? Math.sin(now * 83 + 1) * shake : 0;
+    gl.uniform1f(u.t, now); gl.uniform1f(u.hasD, 0); gl.uniform1f(u.fog, def.fog == null ? .5 : def.fog); gl.uniform1f(u.dim, 1); gl.uniform4f(u.cam, c[0] + sx, c[1] + sy, c[2], cr.cx); gl.uniform2f(u.asp, cr.ax, cr.ay); gl.uniform1i(u.nb, 0); gl.uniform4fv(u.wind, new Float32Array(12)); const Lp = new Float32Array(20); (def.lamps || []).forEach((l, i) => Lp.set(l, i * 4)); gl.uniform4fv(u.lamp, Lp); gl.uniform4fv(u.lcol, def.glow || [1, .55, .2, 0]); gl.uniform4fv(u.lid, new Float32Array(8)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   const KIND = { rain: 0, ash: 1, snow: 2, leaves: 3 };
   let perf = { n: 0, slow: 0 };
@@ -172,14 +180,15 @@
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, [260, 110, 190, 26][k]); gl.disable(gl.SCISSOR_TEST);
     }
   }
-  async function ready(def) { const r = await Promise.all([def.bg && texture(def.bg), def.fg && texture(def.fg)]); return { def, bg: r[0], fg: r[1] }; }
+  const has = n => window.ART_INDEX[n];
+  async function ready(def) { const r = await Promise.all([texture(def.bg), has(def.bg + '__d') && texture(def.bg + '__d')]); return { def, bg: r[0], dp: r[1] || null }; }
   async function show(name, opt) {
     opt = opt || {}; const def = typeof name === 'string' ? window.SHOTS[name] : name; if (!def) throw new Error('unknown shot ' + name); if (cur && cur.def === def) return;
     const s = await ready(def); s.t0 = now; if (!cur) flash = 1; const same = cur && cur.def.place && cur.def.place === def.place;
     prev = cur; cur = s; trans = prev ? { t0: now, dur: opt.cut ? .16 : same ? .5 : 1.7, kind: opt.cut || same ? 1 : 0 } : null;
   }
   function slash(a, b, c, o) { o = o || {}; slashes.push({ a, b, c: c || [.06, .055, .05], t0: now, draw: o.draw || .11, life: o.life || .75 }); }
-  window.Stage = { init, show, slash, preload: n => { const d = window.SHOTS[n]; if (d) ready(d).catch(() => {}); }, texture, prog, target, bind, plate, shotProg: () => P.shot, get paused() { return paused; }, set paused(v) { paused = v; }, wrap, crop, VS, HEAD,
+  window.Stage = { speak(who, sec) { speaking = who; sayT = now; sayEnd = now + (sec || 0); }, init, show, slash, preload: n => { const d = window.SHOTS[n]; if (d) ready(d).catch(() => {}); }, texture, prog, target, bind, plate, shotProg: () => P.shot, get paused() { return paused; }, set paused(v) { paused = v; }, wrap, crop, VS, HEAD,
     shake: v => { shake = Math.max(shake, v); }, flash: v => { flash = Math.max(flash, v); },
     get now() { return now; }, get gl() { return gl; }, get rect() { return rect; }, get portrait() { return portrait; }, get cur() { return cur; }, get tex() { return tex; }, get quad() { return quad; },
     // for tests: step time by hand
