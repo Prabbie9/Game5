@@ -173,7 +173,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb.f); gl.viewport(0, 0, fb.w, fb.h); gl.disable(gl.BLEND); Stage.plate(d.def, fb, [d.cx * .022, 0, 1.06 / Math.sqrt(d.zoom)]);
     const VP = camera(asp, d), tn = TINT[d.def.bg];
     // soft ink pooled under the feet
-    let S = []; for (const F of all) for (const f of [F.feet.f, F.feet.b]) { const w = .34, h = .075, y = .012, z = f.z, k = (.55 - f.y * 4) * F.alpha, c = [.07, .065, .065, k]; const q = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; for (const [a, b] of q) S.push(f.x + .06 * F.sd + a * w, y + b * h, z, ...c, a, b); }
+    let S = []; for (const F of all) for (const f of [F.feet.f, F.feet.b]) { const w = .34, h = .075, y = .030, z = f.z, k = (.55 - f.y * 4) * F.alpha, c = [.07, .065, .065, k]; const q = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; for (const [a, b] of q) S.push(f.x + .06 * F.sd + a * w, y + b * h, z, ...c, a, b); }
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); put(S, 2, VP); gl.disable(gl.BLEND);
     // bodies, solid, with depth
     const m = fbo(fb.w, fb.h); gl.bindFramebuffer(gl.FRAMEBUFFER, m.f); gl.viewport(0, 0, fb.w, fb.h); gl.clearColor(0, 0, 0, 0); gl.enable(gl.DEPTH_TEST); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
