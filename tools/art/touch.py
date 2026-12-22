@@ -37,7 +37,7 @@ def children(im):                                                     # g_tree: 
     m=((x>.413)&(x<.572)&(y>.525)&(y<.70))|((x>.421)&(x<.525)&(y>=.70)&(y<.785)); f=a.copy(); c=lambda q:a[r,int(q*W):int(q*W)+14].mean(0)
     for r in range(int(.52*H),int(.79*H)):                                # each row runs from the wash on its left to the wash on its right
         lo=r<.70*H; e=.572 if lo else .525; R=c(e+.003 if lo else .566); L=c(.400) if lo else R; u=np.clip((X[r]/W-.413)/(e-.413),0,1)[:,None]; f[r]=L*(1-u)+R*u
-    f=nd.gaussian_filter(f,(1.2,0,0))+np.random.default_rng(2).normal(0,3,(H,W,1)); M=nd.gaussian_filter(m.astype(float),2)[...,None]; o=Image.fromarray(np.clip(a*(1-M)+f*M,0,255).astype(np.uint8))
+    f=nd.gaussian_filter(f,(1.2,0,0))+np.random.default_rng(2).normal(0,3,(H,W,1)); M=nd.gaussian_filter(m.astype(float),2)[...,None]; o=Image.fromarray(np.clip(a*(1-M)+f*M,0,255).astype(np.uint8)); o=clone(clone(o,.462,.748,.050,.036,.085,.004),.436,.752,.022,.034,.135,.0)
     k=Image.open('/opt/art/out/k_two.png').convert('RGB'); K=np.asarray(k,float); paper=np.median(K[:40],(0,1)); d=np.abs(K-paper).max(2); lab,_=nd.label(d<13); edge=np.unique(np.r_[lab[0],lab[-1],lab[:,0],lab[:,-1]]); out=[*edge[edge>0],lab[540,300],lab[540,770]]; ink=~np.isin(lab,[q for q in out if q]); lab,_=nd.label(nd.binary_opening(ink,iterations=1)); n=np.bincount(lab.ravel()); n[0]=0; ink=nd.binary_dilation(n[lab]>6000)&ink
     ink[596:]=False; r=nd.gaussian_filter(ink.astype(float),.9); s=.305; sz=(round(k.width*s),round(k.height*s)); o.paste(k.resize(sz,Image.LANCZOS),(round(.503*W-sz[0]*.505),round(.735*H-592*s)),Image.fromarray((r*255).astype(np.uint8)).resize(sz,Image.LANCZOS)); return o
 CORD=(200,52,40); STRAW=(196,176,140)
