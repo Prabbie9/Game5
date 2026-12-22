@@ -21,9 +21,11 @@
     for(int i=0;i<nb;i++){ vec2 q=(f-bone[i].xy)/bone[i].zw; float w=exp(-dot(q,q)); vec2 r=(f-bone[i].xy)*vec2(1.778,1.); vec2 k=vec2(-r.y,r.x)*mov[i].z+r*mov[i].w; m+=w*(mov[i].xy+k*vec2(.5625,1.)); }
     for(int i=0;i<3;i++) if(wind[i].w>0.){ vec2 q=(f-wind[i].xy)/wind[i].z*vec2(1.778,1.); float w=exp(-dot(q,q)); float g=texture(nz,f*.7+vec2(-t*.045,t*.012)).r-.5, g2=texture(nz,f*1.9+vec2(-t*.11,t*.03)).r-.5; m+=wind[i].w*w*vec2(g*1.2+g2*.6,(g2-g)*.5); }
     vec2 s=clamp(f-m,.001,.999);
-    for(int i=0;i<2;i++) if(lid[i].z>0.){ vec2 e=s-lid[i].xy; float qx=e.x/lid[i].z, h=lid[i].w, bow=1.-qx*qx; if(bow>0.&&e.y<h*sqrt(bow)){ float w=clamp((e.y+1.6*h)/(2.2*h),0.,1.); s.y-=lidk.x*1.5*h*sqrt(bow)*w; } }   // the painted upper lid is drawn down over the eye
+    vec4 lidc=vec4(0.);
+    for(int i=0;i<2;i++) if(lid[i].z>0.&&lidk.x>.01){ vec2 e=s-lid[i].xy; float h=lid[i].w, qx=e.x/(lid[i].z*1.06), bow=1.-qx*qx; if(bow>0.){ float r=sqrt(bow), top=-1.12*h*r, edge=mix(-.95,.62,lidk.x)*h*r, aa=.10*h; float in_=smoothstep(top-aa,top+aa,e.y)*(1.-smoothstep(edge-aa,edge+aa,e.y));
+      vec3 sk=(texture(bg,vec2(s.x,lid[i].y+2.05*h)).rgb+texture(bg,vec2(s.x+.2*h,lid[i].y+2.4*h)).rgb+texture(bg,vec2(s.x-.2*h,lid[i].y+1.8*h)).rgb)/3.; sk*=mix(.86,.97,smoothstep(top,edge,e.y)); float lash=smoothstep(.26*h,.05*h,abs(e.y-edge+.04*h))*smoothstep(0.,.25,bow); lidc=mix(lidc,vec4(mix(sk,vec3(.07,.06,.06),lash*.92),1.),max(in_,lash*step(top,e.y))); } }   // eyelid: skin from under the eye, lashes on its edge
     float inside=0.; if(mth.z>0.&&lidk.y>.01){ vec2 e=s-mth.xy; float qx=e.x/mth.z, bow=1.-qx*qx; if(bow>0.&&e.y>0.){ float op=lidk.y*mth.w*bow; float aa=fwidth(e.y)*1.2; inside=1.-smoothstep(op-aa,op+aa,e.y); s.y-=op*(1.-clamp((e.y-op)/(mth.w*6.),0.,1.)); } }   // lower lip and chin
-    vec3 c=texture(bg,s).rgb; c=mix(c,vec3(.13,.075,.07),inside*.92);
+    vec3 c=mix(texture(bg,s).rgb,lidc.rgb,lidc.a); c=mix(c,vec3(.13,.075,.07),inside*.92);
     float n1=texture(nz,f*vec2(.6,.9)+vec2(t*.006,-t*.004)).r, n2=texture(nz,f*vec2(1.3,1.9)+vec2(-t*.011,-t*.003)).g;
     float mist=smoothstep(.38,.95,n1*.65+n2*.45)*fog*(1.-smoothstep(.45,.95,d)*.85); float lum=dot(c,vec3(.33)); c=mix(c,mix(c,vec3(.93,.91,.87)*mix(.45,1.,smoothstep(.0,.55,lum)),.75),mist); c=mix(c,veil.rgb,veil.a*(.75+.5*n1)*(1.-.55*smoothstep(.62,.82,s.y)));
     float L=0.; for(int i=0;i<5;i++) if(lamp[i].z>0.){ vec2 q=(f-lamp[i].xy)*vec2(1.778,1.)/lamp[i].z; float fl=.72+.28*(texture(nz,vec2(t*.11+float(i)*.37,.5)).r*1.3+texture(nz,vec2(t*.53,float(i)*.21)).b*.35); L+=exp(-dot(q,q))*lamp[i].w*fl; }
@@ -142,7 +144,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb.f); gl.viewport(0, 0, fb.w, fb.h); gl.disable(gl.BLEND); gl.useProgram(P.shot.p); gl.bindVertexArray(quad);
     bind(0, s.bg.t, u.bg); bind(1, (s.dp || s.bg).t, u.dp); bind(2, tex.noise.t, u.nz);
     const c = d.cam || [0, 0, 1.05, .01, 0, 1.12, 16], k = 1 - Math.exp(-T / c[6]), e = k * k * (3 - 2 * k) * .35 + k * .65;   // eases away and never quite stops
-    const cr = crop(d, fb.w / fb.h), sx = shake ? Math.sin(now * 71) * shake : 0, sy = shake ? Math.sin(now * 83 + 1) * shake : 0;
+    const nw = fb.w / fb.h, cr = crop(d.pan && nw < 1.2 ? { focus: d.pan[0] + (d.pan[1] - d.pan[0]) * ease(Math.min(1, Math.max(0, T - .6) / (d.pan[2] || 6))) } : d, nw), sx = shake ? Math.sin(now * 71) * shake : 0, sy = shake ? Math.sin(now * 83 + 1) * shake : 0;
     gl.uniform1f(u.t, now); gl.uniform1f(u.hasD, s.dp ? 1 : 0); gl.uniform1f(u.fog, d.fog == null ? .35 : d.fog); gl.uniform1f(u.dim, 1);
     gl.uniform4f(u.cam, c[0] + (c[3] - c[0]) * e + sx, c[1] + (c[4] - c[1]) * e + sy, c[2] + (c[5] - c[2]) * e, cr.cx); gl.uniform2f(u.asp, cr.ax, cr.ay); gl.uniform3f(u.base, (c[0] + c[3]) / 2, (c[1] + c[4]) / 2, (c[2] + c[5]) / 2);
     const bn = d.bones || [], B = new Float32Array(24), M = new Float32Array(24);

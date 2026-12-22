@@ -23,7 +23,7 @@ def erase(im,x,y,rx,ry):                                        # stray stamps: 
 def no_green(im):                                               # grass is ink here
     a=np.asarray(im,float); g=np.clip((a[...,1]-np.maximum(a[...,2]*1.06,a[...,0]*.985))/6,0,1); g=nd.gaussian_filter(g,2)[...,None]; return Image.fromarray(np.clip(a*(1-g)+lum(a)[...,None]*np.array([1.01,1.,.965])*g,0,255).astype(np.uint8))
 CORD=(200,52,40); STRAW=(196,176,140)
-T={'s_wide':no_green,'v_hana':lambda i:recolour(i,[(.52,.38,.16,.26)],STRAW),'v_wide':lambda i:erase(recolour(i,[(.572,.66,.05,.14),(.575,.93,.06,.09)],STRAW,.16),.8213,.846,.009,.018),'v_ren':lambda i:recolour(i,[(.505,.74,.10,.07),(.555,.86,.03,.14)],CORD),
+T={'s_wide':no_green,'s_ren':no_green,'v_hana':lambda i:recolour(i,[(.52,.38,.16,.26)],STRAW),'v_wide':lambda i:erase(recolour(i,[(.572,.66,.05,.14),(.575,.93,.06,.09)],STRAW,.16),.8213,.846,.009,.018),'v_ren':lambda i:recolour(i,[(.505,.74,.10,.07),(.555,.86,.03,.14)],CORD),
    'd_torch':lambda i:night(i),
    'h_wide':lambda i:beard(grey_hair(i,[(.5,.384,.0065,.012),(.4918,.402,.0022,.020),(.5095,.402,.0022,.020),(.5,.3925,.0085,.006)]),.5,.427,.0036,.009)}
 def touch(n,im): return T[n](im) if n in T else im
