@@ -8,6 +8,7 @@ fg=~np.isin(lab,list(b)); gap=(lab>0)&fg                      # gaps between the
 for i,s in enumerate(nd.find_objects(lab),1):
     if i not in b and (lab[s]==i).sum()>900 and s[0].start>H*.55 and abs((s[1].start+s[1].stop)/2-W/2)<W*.12: fg[lab==i]=False
 if 'footgap' in L: fg[int(L['hem'])+3:,int(W/2-L['footgap']):int(W/2+L['footgap'])]=False   # dark hollow inside the sandal
+for y0,y1,hw in L.get('headtrim',[]): fg[y0:y1,:int(W/2-hw)]=False; fg[y0:y1,int(W/2+hw):]=False   # blank paper caught between loose strands of hair
 fg=nd.binary_opening(fg,np.ones((3,3)),iterations=2); l,k=nd.label(fg); fg=l==1+np.argmax(nd.sum(fg,l,range(1,k+1))); fg=nd.gaussian_filter(fg.astype(float),1.6)>.5
 P={k:np.array(v,float) for k,v in L.items() if isinstance(v,list) and len(v)==2}
 top=L['top']; sole=L['sole']; S=1.74/(sole-top); cx=P['hips'][0]; to=lambda p:np.array([(p[0]-cx)*S,(sole-p[1])*S])
@@ -56,5 +57,8 @@ sl={s:(P['sleeve'+s]-(P['elbow'+s]+P['wrist'+s])/2)*[1,-1] for s in 'RL'}; J+=[[
 os.makedirs('/opt/art/bodies',exist_ok=True); os.makedirs('/opt/art/final',exist_ok=True)
 json.dump(dict(joints=J,sleeve={s:[*v.tolist(),0] for s,v in sl.items()},hip=0,k=J[0][1]/.93,hand=.085,n=len(V),p=np.round(V*8000).astype(int).ravel().tolist(),nm=np.round(N*127).astype(int).ravel().tolist(),uv=np.round(UV*65535).astype(int).ravel().tolist(),j=o.ravel().tolist(),w=w8.ravel().tolist(),b=isb.astype(int).tolist(),f=F.ravel().tolist()),open(f'/opt/art/bodies/{n}.json','w'),separators=(',',':'))
 # ---- texture: bleed the paint outward so the rim never shows paper
-ind=nd.distance_transform_edt(~nd.binary_erosion(fg,iterations=2),return_distances=False,return_indices=True); t=a[ind[0],ind[1]]; Image.fromarray(t.astype(np.uint8)).save(f'/opt/art/final/f_{n}__tex.webp',quality=90,method=6)
+ind=nd.distance_transform_edt(~nd.binary_erosion(fg,iterations=2),return_distances=False,return_indices=True); t=a[ind[0],ind[1]]
+if 'hairside' in L:                                               # side of the head: hair, then the shaded neck
+    h=L['hairside']; k=np.clip((np.abs(xx-cx)-h)/5,0,1)*np.clip((L['nape']-yy)/5,0,1); s=nd.gaussian_filter1d(np.random.default_rng(3).random((H,W)),30,axis=0); s=(s-s.min())/np.ptp(s); t=t*(1-k[...,None])+(16+46*s[...,None]**3)*k[...,None]; k=np.clip((np.abs(xx-cx)-24)/9,0,1)*np.clip((yy-L['nape']+5)/5,0,1)*(yy<P['neck'][1]-18); t=t*(1-.55*k[...,None])
+Image.fromarray(t.astype(np.uint8)).save(f'/opt/art/final/f_{n}__tex.webp',quality=90,method=6)
 print(n,'verts',len(V),'faces',len(F),'max depth',round(zz.max(),3),'joints ok',len(J))

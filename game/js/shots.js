@@ -19,5 +19,5 @@
   set('snow', { weather: 'snow', fog: .35 }, { e_snow: [.5, PUSH], e_ren0: [.5, CLOSE], e_ren: [.5, CLOSE], e_fruit: [.5, PUSH] });
   set('hall', { fog: .35 }, { g_enter: [.5, PUSH], g_aki: [.5, CLOSE], g_ren: [.5, CLOSE], g_kuroda: [.5, PUSH], g_sword: [.5, CLOSE], g_floor: [.5, LEFT], g_men: [.5, RIGHT], g_guard: [.5, CLOSE], g_steward: [.5, CLOSE] });
   set('tree', { weather: 'leaves', acc: ORANGE, fog: .35 }, { g_tree: [.5, PULL], g_two: [.5, PUSH] });
-  set('duel', {}, { d_village: [.5, PUSH, { weather: 'ash', acc: EMBER, fog: .55 }], d_shrine: [.5, PUSH, { weather: 'rain', fog: .5 }], d_torch: [.5, PUSH, { weather: 'rain', night: true, fog: .4 }], d_hall: [.5, PUSH, { fog: .5 }] });
+  set('duel', {}, { d_village: [.5, PUSH, { weather: 'ash', acc: EMBER, fog: .55, veil: [.90, .885, .85, .30] }], d_shrine: [.5, PUSH, { weather: 'rain', fog: .5, veil: [.90, .90, .88, .40] }], d_torch: [.5, PUSH, { weather: 'rain', night: true, fog: .4, veil: [.62, .47, .40, .24] }], d_hall: [.5, PUSH, { fog: .5, veil: [.66, .60, .54, .24] }] });
 })();
