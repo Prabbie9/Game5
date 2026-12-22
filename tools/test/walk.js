@@ -1,0 +1,11 @@
+// Plays the real game fast to a moment, then slows to normal and photographs it.
+// node walk.js W H "C1=B,..." "stop,stop,..." outprefix [dpr]    stop = a choice id (C4), a line id (R10) or duel:kuroda:2 (that round, waiting for the player)
+const { chromium } = require('playwright'); const [,, W, H, planS, stopsS, out, dpr] = process.argv; const plan = Object.fromEntries(planS.split(',').map(x => x.split('=')));
+(async () => { const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: +W, height: +H }, deviceScaleFactor: +dpr || 1, hasTouch: +W < 900 });
+  p.on('pageerror', e => console.log('PAGEERROR', e.message.slice(0, 200)));
+  await p.addInitScript(plan => { window.TESTING = true; window.TEST_SPEED = 30; window.LOG = []; window.STOPS = []; window.HELD = null; const hold = n => { if (STOPS.includes(n)) { HELD = n; TEST_SPEED = .001; return true; } return false; };
+    window.AUTO = id => hold(id) ? null : plan[id] || 'S'; window.AUTO_DUEL = (d, i, c) => hold('duel:' + c.rival + ':' + i) ? null : d; const push = LOG.push.bind(LOG); LOG.push = x => { hold(x); return push(x); }; window.GO = () => { HELD = null; TEST_SPEED = 30; }; }, plan);
+  await p.goto('file:///home/user/Game5/game/index.html'); await p.waitForFunction(() => window.Stage && Stage.cur, null, { timeout: 9000 }); await p.evaluate(s => { window.STOPS = s; }, stopsS.split(',')); await p.click('.btn.main'); let n = 0;
+  for (const s of stopsS.split(',')) { const ok = await p.waitForFunction(() => HELD, null, { timeout: 40000, polling: 50 }).catch(() => 0); if (!ok) { console.log('never reached', s); break; } const h = await p.evaluate(() => { TEST_SPEED = 1; return HELD; }); await p.waitForTimeout(1500); await p.evaluate(() => { TEST_SPEED = .02; }); await p.screenshot({ path: `${out}_${n++}_${h.replace(/:/g, '-')}.png` });
+    await p.evaluate(h => { STOPS = STOPS.filter(x => x !== h); const k = document.querySelector('#choice:not([hidden]) button'); GO(); if (/^C/.test(h) && k) k.click(); if (/^duel/.test(h)) dispatchEvent(new KeyboardEvent('keydown', { key: 'w' })); }, h); }
+  await b.close(); })();

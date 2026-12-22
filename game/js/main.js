@@ -26,7 +26,7 @@
     async choose(id, shot) {
       if (shot) await g.shot(shot); const me = run; UI.subtitle(null); Sound.fx('s_bell', .5); let ans = 'S', tick = 99;
       const c = UI.options(id, k => fin && fin(k)); let fin = null;
-      const r = await wait(c.seconds * (store.slow ? 1.6 : 1), k => { UI.timer(k); const n = Math.ceil(k * c.seconds); if (n <= 3 && n < tick && n > 0) Sound.fx('s_tick', .7); tick = n; }, d => { fin = d; pickKey = i => { const o = c.options[i]; if (o) d('ABC'[i]); }; if (window.AUTO) setTimeout(() => d(window.AUTO(id, c)), 30); });
+      const r = await wait(c.seconds * (store.slow ? 1.6 : 1), k => { UI.timer(k); const n = Math.ceil(k * c.seconds); if (n <= 3 && n < tick && n > 0) Sound.fx('s_tick', .7); tick = n; }, d => { fin = d; pickKey = i => { const o = c.options[i]; if (o) d('ABC'[i]); }; if (window.AUTO) setTimeout(() => { const a = window.AUTO(id, c); if (a) d(a); }, 30); });
       pickKey = null; fin = null; ans = r === 'time' ? 'S' : r; window.LOG && LOG.push(id + ':' + ans); if (ans !== 'S') Sound.fx('s_ink', .8); await UI.endOptions(ans); alive(me); return ans;
     },
     async trust(who, n) {                                  // hana: what she has seen. told: she passes it on. aki: directly
@@ -56,7 +56,7 @@
         if (feint) { const f = pick(dir); F.stance(f); await wait(.55); }
         F.stance(dir); await wait(.20);
         let got = null; keyDir = null;
-        await wait(full, k => UI.cue(k, dir, show), d => { keyDir = v => { got = v; d('key'); }; if (window.AUTO_DUEL) setTimeout(() => { if (keyDir) keyDir(window.AUTO_DUEL(dir, i)); }, 0); }); keyDir = null; alive(me);
+        await wait(full, k => UI.cue(k, dir, show), d => { keyDir = v => { got = v; d('key'); }; if (window.AUTO_DUEL) setTimeout(() => { const a = window.AUTO_DUEL(dir, i, cfg); if (a && keyDir) keyDir(a); }, 0); }); keyDir = null; alive(me);
         const ok = got === dir; UI.cueEnd(ok); window.LOG && LOG.push('duel:' + cfg.rival + ':' + dir + ':' + ok);
         if (ok) { await F.exchange(dir, lastOne || (cfg.waves && (i + 1) % (cfg.rounds / cfg.waves) === 0)); UI.duel(true, lives, [i + 1, cfg.rounds]); if (cfg.teach && i >= 1) UI.teach(''); if (cfg.talk && cfg.talk[i + 1]) for (const l of cfg.talk[i + 1]) await g.say(l); }
         else { lives--; UI.duel(true, lives, [i, cfg.rounds]); await F.hurt(dir, lives <= 0); i--; if (lives <= 0) lost = true; }
@@ -82,7 +82,7 @@
   }
   function toTitle() { run++; Sound.stopFlute(); Sound.ambience({ a_wind: .35 }); UI.duel(false); UI.meter(null); UI.subtitle(null); $('#choice').hidden = true; document.body.classList.remove('playing'); Stage.show('title'); UI.title(true, go); }
   function go(cont) { Sound.start(); Sound.setEnabled(store.sound); UI.title(false); Sound.fx('s_ink', .8); if (cont && store.save && STORY.chapters[store.save.ch]) { s = Object.assign(STORY.fresh(), store.save.s); play(store.save.ch); } else { s = STORY.fresh(); play(STORY.first); } }
-  function menu(on) { if (on && !document.body.classList.contains('playing')) return; paused = Stage.paused = on; UI.menu(on, a => { UI.menu(false); paused = Stage.paused = false; if (a === 'title') toTitle(); }); }
+  function menu(on) { if (on && !document.body.classList.contains('playing')) return; paused = Stage.paused = on; Sound.hold(on); UI.menu(on, a => { UI.menu(false); paused = Stage.paused = false; Sound.hold(false); if (a === 'title') toTitle(); }); }
 
   /* ---- input ---- */
   $('#menuBtn').onclick = e => { e.stopPropagation(); menu($('#menu').hidden); };

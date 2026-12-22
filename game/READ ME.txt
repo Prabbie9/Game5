@@ -47,6 +47,7 @@ SUBTITLES
 
 CREDITS AND LICENCES
   Paintings  made for this game with FLUX.2 [klein] 4B (Apache 2.0)
+  Depth      picture depth for the moving camera read with Depth Anything V2 Small (Apache 2.0)
   Flute      arranged from University of Iowa Musical Instrument Samples (free for any use)
   Lettering  Yuji Syuku and Shippori Mincho (SIL Open Font License 1.1)
   Story, code, other sounds and duel animation were made for this game.

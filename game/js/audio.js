@@ -45,7 +45,7 @@
 
   /* Voices. A file voices/H01.mp3 (or .ogg .m4a .wav) is picked up by itself.
      Resolves to a playing handle, or null when there is no file for that line. */
-  const known = {}; let anyVoice = true;
+  const known = {}; let talking = null;
   function voice(id) {
     if (known[id] === null) return Promise.resolve(null);
     const exts = known[id] ? [known[id]] : ['mp3', 'ogg', 'm4a', 'wav'];
@@ -58,7 +58,7 @@
         const ok = () => {
           if (settled) return; settled = true; known[id] = ext; a.volume = enabled ? 1 : 0;
           const h = { audio: a, stop() { a.pause(); h.finish(); }, finish: null };
-          h.done = new Promise(r => { h.finish = r; a.onended = r; a.onerror = r; });
+          h.done = new Promise(r => { h.finish = r; a.onended = r; a.onerror = r; }); talking = a; h.done.then(() => { if (talking === a) talking = null; });
           if (music && music.g) ramp(musicBus.gain, .32, .3);
           h.done.then(() => musicBus && ramp(musicBus.gain, .62, .8));
           a.play().then(() => res(h), () => res(null));
@@ -68,7 +68,8 @@
       })();
     });
   }
-  function setEnabled(v) { enabled = v; if (ctx) ramp(master.gain, v ? 1 : 0, .3); }
+  function hold(on) { if (talking) on ? talking.pause() : talking.play().catch(() => {}); }      // the menu pauses a voice too
+  function setEnabled(v) { enabled = v; if (talking) talking.volume = v ? 1 : 0; if (ctx) ramp(master.gain, v ? 1 : 0, .3); }
   document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend() : ctx.resume(); });
-  window.Sound = { start, ambience, flute, stopFlute, fx, voice, setEnabled, get on() { return enabled; } };
+  window.Sound = { start, ambience, flute, stopFlute, fx, voice, hold, setEnabled, get on() { return enabled; } };
 })();
