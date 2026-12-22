@@ -47,6 +47,7 @@ button:focus-visible{outline:3px solid var(--fruit);outline-offset:3px}
 /* duel */
 #duel{position:fixed;left:0;right:0;top:0;height:var(--pic);pointer-events:none}
 #lives,#rounds{position:absolute;top:22px;display:flex;gap:9px}#lives{left:26px}#rounds{right:80px}
+#lives,#rounds{isolation:isolate}#lives::before,#rounds::before{content:"";position:absolute;inset:-9px -14px;z-index:-1;background:var(--paper);opacity:.82;-webkit-mask:var(--ui_wash) center/100% 100%;mask:var(--ui_wash) center/100% 100%}
 #lives i,#rounds i{width:22px;height:22px;background:var(--red);-webkit-mask:var(--ui_wash) center/100% 100%;mask:var(--ui_wash) center/100% 100%;transition:background .4s,transform .4s}
 #lives i.out{background:rgba(30,25,20,.22);transform:scale(.7)}#rounds i{background:rgba(30,25,20,.28)}#rounds i.won{background:var(--ink)}
 #cue{position:absolute;left:50%;top:17%;width:132px;height:132px;margin-left:-66px;opacity:0;transform:scale(.8);transition:opacity .12s,transform .18s;text-align:center}
