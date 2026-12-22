@@ -10,3 +10,5 @@ Tools: FLUX.2 klein 4B (Apache-2.0) on CPU, venv at /opt/art/venv. If /opt/art i
 raw audio: tools/sound/make_sound.py builds game/assets/sound (flute samples from Univ. of Iowa MIS go in /opt/art/snd)
 - [x] game/dialogue.js written
 - [x] sound built
+- [x] engine first pass: game/js/{audio,stage,ui,story,main}.js, tools/build/style.src.css (still to do: fighters.js, shots.js, tools/build/build.py)
+- [ ] shot paintings running from tools/art/shots.py into /opt/art/out

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#efe9da">
+<title>The Persimmon Promise</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<div id="meter" hidden><svg viewBox="0 0 210 74" aria-hidden="true"></svg><span id="meterName"></span></div>
+<div id="toast" role="status"></div>
+<button id="menuBtn" aria-label="Settings"><i></i><i></i><i></i></button>
+
+<div id="words"><div id="sub" aria-live="polite"><b></b><p></p></div>
+  <div id="choice" hidden><div id="prompt"></div><div id="timer"><i></i></div><div id="opts"></div></div></div>
+<div id="duel" hidden><div id="lives"></div><div id="rounds"></div><div id="cue"><svg viewBox="-60 -60 120 120" aria-hidden="true"></svg><span></span></div><div id="teach"></div></div>
+<div id="caption"></div>
+
+<section id="title"><h1></h1><div class="btns"></div><div id="found"></div></section>
+<section id="end" hidden><div class="card"><h2></h2><p></p><div class="btns"></div><div class="found"></div></div></section>
+<section id="menu" hidden><div class="card"></div></section>
+<div id="load"><span></span></div>
+<noscript>This game needs JavaScript.</noscript>
+
+<script src="dialogue.js"></script>
+<script src="js/shots.js"></script>
+<script src="assets/index.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/fighters.js"></script>
+<script src="js/story.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -9,7 +9,7 @@ AKI = ("Aki, a young swordfighter of about 24 with a softer round face, shoulder
  "wearing a torn pale off-white kimono with wide sleeves, a frayed cloth scarf around the neck, light grey hakama trousers")
 KURODA = ("Lord Kuroda, a dignified nobleman of about 60 with a calm heavy-lidded gaze and faint gentle smile, silver-grey hair in a neat topknot, a short trimmed grey beard, "
  "broad shoulders, wearing layered formal black silk robes with a round white family crest on the chest")
-HANA = ("Hana, a strong weathered ferrywoman of about 50 with a tanned lined face, sharp unafraid eyes, grey-streaked hair tied back under a cloth headband, "
- "wearing a straw raincoat cape over a rough patched work kimono with rolled sleeves")
+HANA = ("Hana, a sturdy Japanese woman of about 50, a ferrywoman, with a round weathered womanly face, laugh lines, sharp unafraid eyes, long grey-streaked black hair tied back in a low bun under an indigo blue cloth headband, "
+ "wearing a traditional Japanese mino cape made of layered bundles of dry shaggy rice straw over her shoulders, over a simple patched indigo-grey work kimono with tied-up sleeves")
 GUARD = ("a broad-shouldered masked samurai guard, black cloth hood and black lacquer half-mask covering nose and mouth, only his eyes showing, "
  "black kimono with light dark armour plates on shoulders and forearms, black hakama")

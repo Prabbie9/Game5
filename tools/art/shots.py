@@ -5,7 +5,7 @@ def s(n,p,acc,refs=(),w=1280,h=720,seed=1):
     J.append(dict(name=n,prompt=p.strip()+" "+STYLE.format(accent=acc),w=w,h=h,seed=seed,refs=[R+r+'.png' for r in refs]))
 full="Full-length standing figure seen from the front, head to feet visible, relaxed pose with arms slightly away from the body, feet apart, realistic solid human anatomy and proportions, empty plain rice paper background. "
 s('c_kuroda_1',full+KURODA+".","dark vermilion red on the inner collar",w=768,h=1024)
-s('c_hana_1',full+HANA+", holding a long bamboo boat pole.","indigo blue on the headband",w=768,h=1024)
+s('c_hana_2',full+HANA+", holding a long bamboo boat pole.","indigo blue on the headband",w=768,h=1024,seed=4)
 s('c_guard_1',full+GUARD+", a katana in hand pointing down.","ember orange, barely visible",w=768,h=1024)
 F="Cinematic wide 16:9 film frame, painting fills the whole frame edge to edge. "
 same="Keep the exact same face, hair and clothes as the person in the reference image. "
@@ -16,6 +16,10 @@ VIL="a burned-down Japanese village, charred roof beams, drifting smoke and fall
 SHR="a small ruined wooden shrine beside a big old persimmon tree with orange fruit, dusk, steady rain"
 V="vermilion red, only on the cord and candle glow"; I="deep indigo blue in the water"; O="glowing ember orange"; P="ripe persimmon orange, only on the fruit and Aki's scarf"; T="burning torchlight crimson orange"
 # look tests, one per character
+same_='Same person, same face, hair and clothes as in the reference image. '
+RIG=("Full-length character turnaround sheet drawing, front view, standing straight and symmetrical, head to feet visible. Both arms stretched straight out diagonally downwards at 45 degrees far away from the body, clear empty gap between sleeves and body, hands closed into loose fists, legs apart with a clear gap between the feet. No sword, no scabbard, no weapon, no objects. Plain empty white background, no shadow, no splatter. ")
+for n in ('ren','aki','guard','kuroda'): s('m_'+n,RIG+same_+"",'only what is in the reference image',[n],w=768,h=1024)
+s('duel_test',"Cinematic wide 16:9 film frame, side view. Two samurai in full figure face each other in a sword duel in a burned-down village, both seen exactly from the side, about ten steps apart, knees bent, feet planted wide: on the left Ren with a topknot holds a katana in both hands pointing forward; on the right the masked guard holds a katana raised high above his head with both hands. Smoke and pale empty haze between them.","glowing ember orange",['ren','guard'])
 s('h_kuroda',F+same+"Medium shot of Lord Kuroda sitting cross-legged on a raised seat, facing the viewer, calm generous smile that does not reach the eyes, one hand open on his knee, in "+HALL+", tall candles left and right, dark behind him.",V,['kuroda'])
 s('s_aki',F+same+"Medium shot of Aki, wounded and exhausted, leaning against a broken shrine pillar on the right side of the frame, holding a drawn katana low, wet hair, bandaged side, wary hurt eyes looking left, in "+SHR+".",P,['aki'])
 s('r_wide',F+two+"Wide shot of "+RIV+". On the left Ren stands on a crooked wooden landing, seen from behind; on the right Hana the ferrywoman stands in her small wooden boat holding a long bamboo pole, blocking the way. Tiny figures in a huge landscape.",I,['ren','hana'])
@@ -52,11 +56,13 @@ s('o_ren',F+same+"Close-up of Ren kneeling in "+HALL+", hollow empty eyes starin
 s('e_boat',F+"Wide night shot in rain on a black river: a small boat pulling away into mist, Hana the ferrywoman in a straw cape at the pole, Aki in a pale kimono and orange scarf standing and looking back towards torches and fire on the far hill.",T,['hana','aki'])
 s('e_snow',F+"Very wide shot of a snowy mountain pine forest at blue dusk, a tiny campfire under a leaning tree, a lone wanderer in a wide straw hat and ragged dark cloak sitting beside it, soft falling snow, huge empty white space.","small warm orange of the campfire")
 s('e_ren',F+same+"Medium shot of an older, thinner Ren with light stubble and loose untied hair, wearing a wide conical straw hat and a ragged dark cloak, looking down to the lower right with a small surprised smile, snowfall, pine forest.","persimmon orange, a faint firelight glow on the face",['ren'])
+s('e_ren0',F+same+"Medium shot of an older, thinner Ren with light stubble and loose untied hair, wearing a wide conical straw hat and a ragged dark cloak, sitting by a small campfire at blue dusk, watchful, looking over the shoulder to the left, snowfall, pine forest.","persimmon orange, a faint firelight glow on the face",['ren'])
 s('e_fruit',F+"Close-up of one ripe orange persimmon placed carefully on a flat stone in fresh snow beside a peeled wooden practice stick, a single line of footprints leading away into falling snow and pine trees, dead campfire embers.","ripe persimmon orange, only on the fruit")
 s('g_enter',F+two+"Wide low shot from inside "+HALL+": the great doors stand open, white dawn light and mist pour in, Ren on the left and Aki on the right walk in side by side towards the viewer, long shadows on the polished floor.",'pale gold dawn light, and orange on the scarf',['ren','aki'])
 s('g_aki',F+same+"Medium shot of Aki standing in "+HALL+", holding an unfolded letter with a round red seal in both hands and reading aloud, mouth open, fierce.",'pale gold candlelight, orange on the scarf, red on the seal',['aki'])
 s('g_ren',F+same+"Medium shot of Ren standing upright in "+HALL+", steady and calm at last, looking right, hand on the hilt of the sword at the hip, scabbard with red cord.",V,['ren'])
 s('g_kuroda',F+same+"Medium full shot of Lord Kuroda risen to his feet, a drawn katana in his right hand, the smile gone, cold fury, black silk robes spreading, in "+HALL+", candles blown sideways.",V,['kuroda'])
+s('g_sword',F+"Close-up of a kneeling samurai's two hands in dark charcoal sleeves gently laying a bare katana down on a polished dark wooden floor, beside its black scabbard with a vermilion cord, candlelight reflections.",V)
 s('g_floor',F+"Close-up low on a polished dark wooden floor: a katana and its black scabbard with a vermilion cord laid down carefully, and behind it many swords and spears being laid on the floor by kneeling men, candlelight reflections.",V)
 s('g_men',F+"Wide shot of two rows of Kuroda's armed guards in black kimono standing between pillars in "+HALL+", uncertain, looking at each other, some lowering their spears.",V,['guard'])
 s('g_guard',F+"Medium shot of a samurai guard about 30 years old in black kimono, black mask pulled down around his neck, ordinary tired honest face, kneeling and laying his katana on the floor with both hands, in "+HALL+".",V,['guard'])
