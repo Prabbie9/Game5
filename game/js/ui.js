@@ -29,7 +29,7 @@
     m.querySelectorAll('.fruit').forEach((f, i) => { const k = Math.max(0, Math.min(1, lv - i)); f.style.opacity = k; f.style.transform = `scale(${.35 + .65 * k})`; });
     if (hop) { m.classList.remove('up', 'down'); void m.offsetWidth; m.classList.add(hop > 0 ? 'up' : 'down'); }
   }
-  let toastT; function toast(x, good) { const t = $('#toast'); t.textContent = x; t.className = 'on ' + (good ? 'good' : 'bad'); clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 2900); }
+  let toastT; function toast(x, good) { const t = $('#toast'); t.textContent = x; t.className = 'on ' + (good ? 'good' : 'bad'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2900); }
   /* ---- choices ---- */
   function options(id, pick) {
     const c = choice[id], o = $('#opts'); $('#prompt').textContent = c.prompt || ''; o.innerHTML = ''; o.className = 'n' + c.options.length;

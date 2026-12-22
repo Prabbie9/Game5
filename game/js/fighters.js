@@ -146,7 +146,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); return ms = { w, h, f, c, d, o: Stage.target(w, h) };
   }
   function camera(aspect, D) {                             // gentle drift; pulls back on narrow screens so both blades stay in view
-    const vh = Math.max(2.75, 4.0 / aspect) * D.zoom, ez = 6.4, t = Stage.now, ex = D.cx + Math.sin(t * .21) * .10, ey = 1.12 + Math.sin(t * .17) * .03, n = .5, f = 20, h = vh / 2 / ez * n, w = h * aspect, ty = vh * .5 - (aspect < 1 ? .62 : .42);
+    const vh = Math.max(2.75, 3.6 / aspect) * D.zoom, ez = 6.4, t = Stage.now, ex = D.cx + Math.sin(t * .21) * .10, ey = 1.12 + Math.sin(t * .17) * .03, n = .5, f = 20, h = vh / 2 / ez * n, w = h * aspect, ty = vh * .5 - (aspect < 1 ? .62 : .42);
     const zx = 0; // looks straight at the paper plane
     return new Float32Array([n / w, 0, 0, 0, 0, n / h, 0, 0, 0, 0, -(f + n) / (f - n), -1, -ex * n / w, -ty * n / h, (f + n) / (f - n) * ez - 2 * f * n / (f - n), ez]);
   }
